@@ -1,0 +1,42 @@
+{
+ "place": "xingu",
+ "new": true,
+ "year": 2020,
+ "km2": 8.95,
+ "pair": [
+  "2019-06-28",
+  "2021-08-06"
+ ],
+ "hansen_px": 7702,
+ "found": 0.843,
+ "standing_lit": 0.335,
+ "loss_ha": 442.4,
+ "of_loss_in_hansen": 0.565,
+ "pictures_kept": 12,
+ "pictures_tried": 12,
+ "pair_pictures": 2,
+ "mb": 7.3,
+ "pair_mb": 1.2,
+ "cpu_s": 2.61,
+ "median_days_wide": 30.0,
+ "year_graded_px": 15619,
+ "same_year_as_hansen": 0.464,
+ "within_a_year": 0.922,
+ "aef": {
+  "found": 0.627,
+  "standing_lit": 0.002,
+  "mb": 19.6
+ },
+ "ha_by_month": {
+  "2019-07": 95.0,
+  "2019-09": 3.0,
+  "2020-01": 0.2,
+  "2020-02": 0.2,
+  "2020-03": 0.1,
+  "2020-07": 3.8,
+  "2020-08": 227.3,
+  "2021-01": 1.2,
+  "2021-06": 106.7,
+  "2021-07": 4.9
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "forest-watch-widget",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "workers": "esbuild --bundle --format=esm --minify --external:node:module --outdir=build --entry-names=[name] --out-extension:.js=.txt map-worker=node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs decode-worker=node_modules/@developmentseed/geotiff/dist/pool/worker.js",
+    "build": "npm run workers && esbuild src/widget.js --bundle --format=esm --minify --external:node:module --loader:.css=text --loader:.txt=text --outfile=../forest_watch.js"
+  },
+  "dependencies": {
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/geo-layers": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/mapbox": "^9.4.2",
+    "@deck.gl/mesh-layers": "^9.4.2",
+    "@developmentseed/deck.gl-geotiff": "^0.10.0",
+    "@developmentseed/deck.gl-raster": "^0.10.0",
+    "@developmentseed/geotiff": "^0.10.0",
+    "@developmentseed/morecantile": "^0.10.0",
+    "@developmentseed/proj": "^0.10.0",
+    "@luma.gl/core": "^9.4.3",
+    "@luma.gl/engine": "^9.4.3",
+    "@luma.gl/shadertools": "^9.4.2",
+    "@luma.gl/webgl": "^9.4.2",
+    "maplibre-gl": "^6.23.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

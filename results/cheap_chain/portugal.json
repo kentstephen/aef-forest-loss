@@ -1,0 +1,37 @@
+{
+ "place": "portugal",
+ "new": true,
+ "year": 2022,
+ "km2": 6.9,
+ "pair": [
+  "2021-08-17",
+  "2023-08-17"
+ ],
+ "hansen_px": 30388,
+ "found": 0.85,
+ "standing_lit": 0.193,
+ "loss_ha": 347.8,
+ "of_loss_in_hansen": 0.905,
+ "pictures_kept": 6,
+ "pictures_tried": 6,
+ "pair_pictures": 2,
+ "mb": 10.0,
+ "pair_mb": 3.4,
+ "cpu_s": 2.43,
+ "median_days_wide": 45.0,
+ "year_graded_px": 27851,
+ "same_year_as_hansen": 0.928,
+ "within_a_year": 1.0,
+ "aef": {
+  "found": 0.801,
+  "standing_lit": 0.01,
+  "mb": 32.8
+ },
+ "ha_by_month": {
+  "2021-11": 0.1,
+  "2022-03": 0.1,
+  "2022-05": 0.6,
+  "2022-07": 346.7,
+  "2023-02": 0.2
+ }
+}

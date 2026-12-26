@@ -1,0 +1,39 @@
+{
+ "place": "harz",
+ "new": true,
+ "year": 2021,
+ "km2": 5.55,
+ "pair": [
+  "2020-09-21",
+  "2022-06-23"
+ ],
+ "hansen_px": 7174,
+ "found": 0.556,
+ "standing_lit": 0.016,
+ "loss_ha": 43.7,
+ "of_loss_in_hansen": 0.823,
+ "pictures_kept": 16,
+ "pictures_tried": 16,
+ "pair_pictures": 2,
+ "mb": 12.5,
+ "pair_mb": 1.6,
+ "cpu_s": 1.59,
+ "median_days_wide": 22.0,
+ "year_graded_px": 5130,
+ "same_year_as_hansen": 0.783,
+ "within_a_year": 1.0,
+ "aef": {
+  "found": 0.524,
+  "standing_lit": 0.007,
+  "mb": 19.3
+ },
+ "ha_by_month": {
+  "2021-04": 8.5,
+  "2021-05": 28.0,
+  "2021-06": 0.3,
+  "2021-07": 0.1,
+  "2021-12": 0.2,
+  "2022-04": 5.3,
+  "2022-05": 1.3
+ }
+}

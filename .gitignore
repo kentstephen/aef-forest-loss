@@ -1,0 +1,10 @@
+.venv/
+data/
+.claude/
+__pycache__/
+.env
+.env.*
+.DS_Store
+*.log
+node_modules
+web/forest_watch/build

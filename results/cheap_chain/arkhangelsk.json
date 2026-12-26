@@ -1,0 +1,41 @@
+{
+ "place": "arkhangelsk",
+ "new": true,
+ "year": 2020,
+ "km2": 4.2,
+ "pair": [
+  "2019-08-30",
+  "2021-07-05"
+ ],
+ "hansen_px": 11595,
+ "found": 0.828,
+ "standing_lit": 0.013,
+ "loss_ha": 83.9,
+ "of_loss_in_hansen": 0.916,
+ "pictures_kept": 13,
+ "pictures_tried": 16,
+ "pair_pictures": 2,
+ "mb": 9.9,
+ "pair_mb": 1.5,
+ "cpu_s": 2.6,
+ "median_days_wide": 23.0,
+ "year_graded_px": 15847,
+ "same_year_as_hansen": 0.997,
+ "within_a_year": 1.0,
+ "aef": {
+  "found": 0.926,
+  "standing_lit": 0.001,
+  "mb": 16.3
+ },
+ "ha_by_month": {
+  "2020-01": 0.0,
+  "2020-04": 0.9,
+  "2020-05": 47.0,
+  "2020-10": 0.2,
+  "2020-11": 0.2,
+  "2020-12": 0.5,
+  "2021-03": 18.2,
+  "2021-04": 16.7,
+  "2021-05": 0.2
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "year": 2020,
+ "km2": 4.2,
+ "where": {
+  "aef": {
+   "found": 0.9263475636050021,
+   "standing_lit": 0.0009592545221998904,
+   "valid": 1.0,
+   "mb": 16.35,
+   "cpu_s": 0.17,
+   "lit_px": 16582
+  },
+  "olmo": {
+   "found": 0.9238464855541182,
+   "standing_lit": 0.01703818746574091,
+   "valid": 1.0,
+   "mb": 26.69,
+   "cpu_s": 0.2,
+   "lit_px": 17686
+  },
+  "s2pair": {
+   "found": 0.9294523501509271,
+   "standing_lit": 0.011259820939155856,
+   "valid": 1.0,
+   "mb": 1.46,
+   "cpu_s": 0.09,
+   "lit_px": 18952,
+   "dates": [
+    "2019-06-06",
+    "2021-06-03"
+   ]
+  }
+ },
+ "when": {
+  "dense": {
+   "pictures": 66,
+   "mb": 48.5,
+   "kb_per_km2": 462.7,
+   "within_31d_of_dense": 1.0,
+   "median_days_off": 0.0,
+   "median_interval_days": 15.0
+  },
+  "monthly": {
+   "pictures": 34,
+   "mb": 25.1,
+   "kb_per_km2": 239.0,
+   "within_31d_of_dense": 0.6828940741984221,
+   "median_days_off": 7.5,
+   "median_interval_days": 55.0
+  },
+  "2-monthly": {
+   "pictures": 18,
+   "mb": 13.4,
+   "kb_per_km2": 127.3,
+   "within_31d_of_dense": 0.595266073526943,
+   "median_days_off": 20.0,
+   "median_interval_days": 78.0
+  },
+  "quarterly": {
+   "pictures": 12,
+   "mb": 8.7,
+   "kb_per_km2": 82.7,
+   "within_31d_of_dense": 0.4757428235689105,
+   "median_days_off": 34.0,
+   "median_interval_days": 93.0
+  },
+  "halving": {
+   "pictures": 16,
+   "mb": 11.9,
+   "kb_per_km2": 113.8,
+   "within_31d_of_dense": 0.5049521571260702,
+   "median_days_off": 27.5,
+   "median_interval_days": 15.0
+  },
+  "monthly 40m": {
+   "pictures": 34,
+   "mb": 6.5,
+   "kb_per_km2": 62.2,
+   "within_31d_of_dense": 0.6659392311566225,
+   "median_days_off": 7.5,
+   "median_interval_days": 55.0
+  },
+  "monthly 80m": {
+   "pictures": 34,
+   "mb": 6.1,
+   "kb_per_km2": 14.6,
+   "within_31d_of_dense": 0.6278328017458452,
+   "median_days_off": 12.5,
+   "median_interval_days": 68.0
+  }
+ },
+ "hansen_px": 11595,
+ "standing_px": 43784,
+ "against_standing": true,
+ "dated_share": 0.9928333333333333,
+ "months": {
+  "2019-09": 12,
+  "2019-10": 1,
+  "2019-12": 1,
+  "2020-01": 5,
+  "2020-02": 3,
+  "2020-03": 9,
+  "2020-04": 1783,
+  "2020-05": 1947,
+  "2020-06": 200,
+  "2020-07": 2,
+  "2020-08": 5,
+  "2020-09": 1,
+  "2020-10": 11,
+  "2020-12": 1,
+  "2021-02": 188,
+  "2021-03": 912,
+  "2021-04": 843,
+  "2021-05": 14,
+  "2021-06": 4,
+  "2021-09": 14,
+  "2021-11": 1
+ }
+}

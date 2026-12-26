@@ -1,0 +1,129 @@
+{
+ "year": 2021,
+ "km2": 5.55,
+ "where": {
+  "aef": {
+   "found": 0.518957345971564,
+   "standing_lit": 0.00898186572679211,
+   "valid": 1.0,
+   "mb": 19.31,
+   "cpu_s": 0.2,
+   "lit_px": 6905
+  },
+  "olmo": {
+   "found": 0.43824923334262617,
+   "standing_lit": 0.07947245750667956,
+   "valid": 1.0,
+   "mb": 58.14,
+   "cpu_s": 0.33,
+   "lit_px": 11167
+  },
+  "s2pair": {
+   "found": 0.7403122386395317,
+   "standing_lit": 0.024659718662794008,
+   "valid": 0.9795111111111111,
+   "mb": 1.62,
+   "cpu_s": 0.09,
+   "lit_px": 10398,
+   "dates": [
+    "2020-06-23",
+    "2022-06-18"
+   ]
+  }
+ },
+ "when": {
+  "dense": {
+   "pictures": 72,
+   "mb": 58.6,
+   "kb_per_km2": 558.5,
+   "within_31d_of_dense": 1.0,
+   "median_days_off": 0.0,
+   "median_interval_days": 23.0
+  },
+  "monthly": {
+   "pictures": 36,
+   "mb": 29.7,
+   "kb_per_km2": 283.4,
+   "within_31d_of_dense": 0.6532066508313539,
+   "median_days_off": 17.5,
+   "median_interval_days": 35.0
+  },
+  "2-monthly": {
+   "pictures": 18,
+   "mb": 14.8,
+   "kb_per_km2": 141.6,
+   "within_31d_of_dense": 0.5261282660332541,
+   "median_days_off": 28.5,
+   "median_interval_days": 80.0
+  },
+  "quarterly": {
+   "pictures": 12,
+   "mb": 9.8,
+   "kb_per_km2": 93.9,
+   "within_31d_of_dense": 0.46929080420766883,
+   "median_days_off": 52.5,
+   "median_interval_days": 90.0
+  },
+  "halving": {
+   "pictures": 20,
+   "mb": 16.4,
+   "kb_per_km2": 156.7,
+   "within_31d_of_dense": 0.4134713267729895,
+   "median_days_off": 77.75,
+   "median_interval_days": 33.0
+  },
+  "monthly 40m": {
+   "pictures": 36,
+   "mb": 7.7,
+   "kb_per_km2": 73.9,
+   "within_31d_of_dense": 0.5454699694604682,
+   "median_days_off": 28.5,
+   "median_interval_days": 35.0
+  },
+  "monthly 80m": {
+   "pictures": 36,
+   "mb": 7.8,
+   "kb_per_km2": 18.5,
+   "within_31d_of_dense": 0.3802171700033933,
+   "median_days_off": 63.5,
+   "median_interval_days": 35.0
+  }
+ },
+ "hansen_px": 7174,
+ "standing_px": 17591,
+ "against_standing": true,
+ "dated_share": 0.9823333333333333,
+ "months": {
+  "2020-02": 20,
+  "2020-03": 37,
+  "2020-04": 1644,
+  "2020-05": 207,
+  "2020-07": 73,
+  "2020-08": 61,
+  "2020-09": 61,
+  "2020-10": 2,
+  "2020-11": 6,
+  "2020-12": 39,
+  "2021-03": 52,
+  "2021-04": 95,
+  "2021-05": 808,
+  "2021-06": 134,
+  "2021-07": 708,
+  "2021-08": 634,
+  "2021-09": 88,
+  "2021-10": 29,
+  "2021-11": 50,
+  "2021-12": 27,
+  "2022-02": 1,
+  "2022-03": 89,
+  "2022-04": 661,
+  "2022-05": 95,
+  "2022-06": 14,
+  "2022-07": 79,
+  "2022-08": 23,
+  "2022-09": 131,
+  "2022-10": 17,
+  "2022-11": 3,
+  "2022-12": 6
+ }
+}

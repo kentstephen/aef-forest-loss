@@ -1,0 +1,121 @@
+{
+ "year": 2024,
+ "km2": 5.44,
+ "where": {
+  "aef": {
+   "found": 0.8516969783760562,
+   "standing_lit": 0.009154040404040404,
+   "valid": 1.0,
+   "mb": 23.83,
+   "cpu_s": 0.26,
+   "lit_px": 60623
+  },
+  "olmo": {
+   "found": 0.82266933982529,
+   "standing_lit": 0.006944444444444444,
+   "valid": 1.0,
+   "mb": 54.74,
+   "cpu_s": 0.33,
+   "lit_px": 57964
+  },
+  "s2pair": {
+   "found": 0.23906621927786859,
+   "standing_lit": 0.09880050505050506,
+   "valid": 0.9853333333333333,
+   "mb": 1.63,
+   "cpu_s": 0.09,
+   "lit_px": 18975,
+   "dates": [
+    "2023-09-21",
+    "2025-06-07"
+   ]
+  }
+ },
+ "when": {
+  "dense": {
+   "pictures": 72,
+   "mb": 57.4,
+   "kb_per_km2": 547.3,
+   "within_31d_of_dense": 1.0,
+   "median_days_off": 0.0,
+   "median_interval_days": 30.0,
+   "interval_holds_known": 0.9946666666666667,
+   "within_31d_of_known": 0.9956666666666667
+  },
+  "monthly": {
+   "pictures": 36,
+   "mb": 28.9,
+   "kb_per_km2": 275.5,
+   "within_31d_of_dense": 0.9868333333333333,
+   "median_days_off": 0.5,
+   "median_interval_days": 55.0,
+   "interval_holds_known": 0.9861666666666666,
+   "within_31d_of_known": 0.986
+  },
+  "2-monthly": {
+   "pictures": 18,
+   "mb": 14.4,
+   "kb_per_km2": 137.6,
+   "within_31d_of_dense": 0.7446666666666667,
+   "median_days_off": 30.5,
+   "median_interval_days": 115.0,
+   "interval_holds_known": 0.8486666666666667,
+   "within_31d_of_known": 0.8063333333333333
+  },
+  "quarterly": {
+   "pictures": 12,
+   "mb": 9.7,
+   "kb_per_km2": 92.2,
+   "within_31d_of_dense": 0.5725,
+   "median_days_off": 30.5,
+   "median_interval_days": 115.0,
+   "interval_holds_known": 0.667,
+   "within_31d_of_known": 0.6251666666666666
+  },
+  "halving": {
+   "pictures": 8,
+   "mb": 6.4,
+   "kb_per_km2": 61.3,
+   "within_31d_of_dense": 0.9973333333333333,
+   "median_days_off": 6.0,
+   "median_interval_days": 42.0,
+   "interval_holds_known": 0.9996666666666667,
+   "within_31d_of_known": 0.9995
+  },
+  "monthly 40m": {
+   "pictures": 36,
+   "mb": 7.5,
+   "kb_per_km2": 71.8,
+   "within_31d_of_dense": 0.9856666666666667,
+   "median_days_off": 0.5,
+   "median_interval_days": 55.0,
+   "interval_holds_known": 0.9876666666666667,
+   "within_31d_of_known": 0.9873333333333333
+  },
+  "monthly 80m": {
+   "pictures": 36,
+   "mb": 7.5,
+   "kb_per_km2": 18.0,
+   "within_31d_of_dense": 0.9931666666666666,
+   "median_days_off": 0.5,
+   "median_interval_days": 55.0,
+   "interval_holds_known": 0.995,
+   "within_31d_of_known": 0.995
+  }
+ },
+ "hansen_px": 69830,
+ "standing_px": 3168,
+ "against_standing": false,
+ "dated_share": 1.0,
+ "months": {
+  "2023-03": 3,
+  "2023-04": 5,
+  "2024-01": 2,
+  "2024-03": 1,
+  "2024-04": 1,
+  "2024-05": 1,
+  "2024-07": 6,
+  "2024-08": 5979,
+  "2025-04": 2
+ }
+}

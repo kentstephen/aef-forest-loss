@@ -1,0 +1,46 @@
+{
+ "place": "rondonia",
+ "new": false,
+ "year": 2022,
+ "km2": 8.88,
+ "pair": [
+  "2021-07-29",
+  "2023-06-29"
+ ],
+ "hansen_px": 1133,
+ "found": 0.84,
+ "standing_lit": 0.002,
+ "loss_ha": 57.6,
+ "of_loss_in_hansen": 0.955,
+ "pictures_kept": 19,
+ "pictures_tried": 20,
+ "pair_pictures": 2,
+ "mb": 15.1,
+ "pair_mb": 1.6,
+ "cpu_s": 1.52,
+ "median_days_wide": 45.0,
+ "year_graded_px": 2689,
+ "same_year_as_hansen": 0.707,
+ "within_a_year": 1.0,
+ "aef": {
+  "found": 0.905,
+  "standing_lit": 0.004,
+  "mb": 18.4
+ },
+ "within_31d_of_all_pictures": 0.513,
+ "ha_by_month": {
+  "2021-08": 1.1,
+  "2021-09": 2.6,
+  "2022-03": 0.6,
+  "2022-04": 1.4,
+  "2022-07": 3.5,
+  "2022-08": 2.2,
+  "2022-09": 16.0,
+  "2022-10": 0.2,
+  "2022-12": 0.1,
+  "2023-02": 16.0,
+  "2023-03": 0.5,
+  "2023-04": 0.2,
+  "2023-06": 13.2
+ }
+}

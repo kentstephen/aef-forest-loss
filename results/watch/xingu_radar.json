@@ -1,0 +1,131 @@
+{
+ "place": "xingu",
+ "track": 68,
+ "passes_before": 28,
+ "passes_watched": 36,
+ "mb_watched": 30.4,
+ "planted": 3,
+ "vh_forest": -12.3,
+ "vh_open": -13.6,
+ "rules": {
+  "optical .2/3": {
+   "found": 0.604,
+   "standing_lit": 0.0246,
+   "plants_found": 0.667,
+   "within_60d": 0.333,
+   "median_days": 113
+  },
+  "radar 1 dB/2": {
+   "found": 0.798,
+   "standing_lit": 0.4334,
+   "plants_found": 0.667,
+   "within_60d": 0.667,
+   "median_days": 47
+  },
+  "radar 1 dB/3": {
+   "found": 0.661,
+   "standing_lit": 0.12,
+   "plants_found": 0.667,
+   "within_60d": 0.0,
+   "median_days": 71
+  },
+  "either, radar 1 dB/3": {
+   "found": 0.725,
+   "standing_lit": 0.1273,
+   "plants_found": 0.667,
+   "within_60d": 0.333,
+   "median_days": 62
+  },
+  "radar 1 dB/4": {
+   "found": 0.525,
+   "standing_lit": 0.0527,
+   "plants_found": 0.333,
+   "within_60d": 0.0,
+   "median_days": 212
+  },
+  "radar 1.5 dB/2": {
+   "found": 0.67,
+   "standing_lit": 0.1418,
+   "plants_found": 0.667,
+   "within_60d": 0.0,
+   "median_days": 71
+  },
+  "radar 1.5 dB/3": {
+   "found": 0.539,
+   "standing_lit": 0.0552,
+   "plants_found": 0.333,
+   "within_60d": 0.0,
+   "median_days": 200
+  },
+  "either, radar 1.5 dB/3": {
+   "found": 0.683,
+   "standing_lit": 0.0648,
+   "plants_found": 0.667,
+   "within_60d": 0.333,
+   "median_days": 113
+  },
+  "radar 1.5 dB/4": {
+   "found": 0.38,
+   "standing_lit": 0.0301,
+   "plants_found": 0.0,
+   "within_60d": 0.0,
+   "median_days": null
+  },
+  "radar 2 dB/2": {
+   "found": 0.562,
+   "standing_lit": 0.059,
+   "plants_found": 0.667,
+   "within_60d": 0.0,
+   "median_days": 113
+  },
+  "radar 2 dB/3": {
+   "found": 0.427,
+   "standing_lit": 0.0423,
+   "plants_found": 0.0,
+   "within_60d": 0.0,
+   "median_days": null
+  },
+  "either, radar 2 dB/3": {
+   "found": 0.652,
+   "standing_lit": 0.0534,
+   "plants_found": 0.667,
+   "within_60d": 0.333,
+   "median_days": 113
+  },
+  "radar 2 dB/4": {
+   "found": 0.264,
+   "standing_lit": 0.0162,
+   "plants_found": 0.0,
+   "within_60d": 0.0,
+   "median_days": null
+  },
+  "radar 3 dB/2": {
+   "found": 0.377,
+   "standing_lit": 0.0278,
+   "plants_found": 0.0,
+   "within_60d": 0.0,
+   "median_days": null
+  },
+  "radar 3 dB/3": {
+   "found": 0.281,
+   "standing_lit": 0.0159,
+   "plants_found": 0.0,
+   "within_60d": 0.0,
+   "median_days": null
+  },
+  "either, radar 3 dB/3": {
+   "found": 0.624,
+   "standing_lit": 0.0337,
+   "plants_found": 0.667,
+   "within_60d": 0.333,
+   "median_days": 113
+  },
+  "radar 3 dB/4": {
+   "found": 0.129,
+   "standing_lit": 0.0005,
+   "plants_found": 0.0,
+   "within_60d": 0.0,
+   "median_days": null
+  }
+ }
+}

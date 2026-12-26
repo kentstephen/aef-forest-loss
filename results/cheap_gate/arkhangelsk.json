@@ -1,0 +1,48 @@
+{
+ "rules": {
+  "pictures alone (NBR over .4)": [
+   0.828,
+   0.013
+  ],
+  "pictures + class trees": [
+   0.828,
+   0.013
+  ],
+  "pictures + 3 m": [
+   0.828,
+   0.013
+  ],
+  "pictures + 5 m": [
+   0.828,
+   0.013
+  ],
+  "trees to not trees, no pictures": [
+   0.092,
+   0.0
+  ],
+  "AlphaEarth moved + old gate": [
+   0.926,
+   0.001
+  ],
+  "AlphaEarth moved + 3 m": [
+   0.926,
+   0.001
+  ],
+  "AlphaEarth moved + class trees": [
+   0.926,
+   0.001
+  ],
+  "both: moved, fell, 3 m": [
+   0.812,
+   0.0
+  ]
+ },
+ "became": {
+  "trees": 0.9,
+  "grass": 0.1
+ },
+ "head_cpu_s": 0.06,
+ "standing_px": 43784,
+ "trees_at_loss": 1.0,
+ "height_at_loss": 11.1
+}

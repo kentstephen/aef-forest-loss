@@ -1,0 +1,64 @@
+{
+ "place": "arkhangelsk",
+ "year": 2020,
+ "pictures_before": 22,
+ "pictures_watched": 28,
+ "mb_watched": 20.5,
+ "forest_share": 0.999,
+ "hansen_px": 11595,
+ "standing_px": 43784,
+ "hansen_called_forest": 1.0,
+ "rules": {
+  "0.1/2": {
+   "found": 0.977,
+   "standing_lit": 0.2622,
+   "alert_px": 30665,
+   "alerts_in_hansen": 0.542
+  },
+  "0.1/3": {
+   "found": 0.954,
+   "standing_lit": 0.0546,
+   "alert_px": 15464,
+   "alerts_in_hansen": 0.787
+  },
+  "0.15/2": {
+   "found": 0.949,
+   "standing_lit": 0.1302,
+   "alert_px": 20506,
+   "alerts_in_hansen": 0.658
+  },
+  "0.15/3": {
+   "found": 0.913,
+   "standing_lit": 0.013,
+   "alert_px": 12261,
+   "alerts_in_hansen": 0.913
+  },
+  "0.2/2": {
+   "found": 0.894,
+   "standing_lit": 0.0645,
+   "alert_px": 15563,
+   "alerts_in_hansen": 0.763
+  },
+  "0.2/3": {
+   "found": 0.822,
+   "standing_lit": 0.0045,
+   "alert_px": 10394,
+   "alerts_in_hansen": 0.956
+  },
+  "0.25/2": {
+   "found": 0.785,
+   "standing_lit": 0.0228,
+   "alert_px": 11461,
+   "alerts_in_hansen": 0.875
+  },
+  "0.25/3": {
+   "found": 0.708,
+   "standing_lit": 0.0018,
+   "alert_px": 8709,
+   "alerts_in_hansen": 0.974
+  }
+ },
+ "planted": 0,
+ "cpu_s_all_rules": 0.6,
+ "cpu_s_one_rule": 0.33
+}

@@ -1,0 +1,39 @@
+{
+ "place": "stoddard",
+ "new": false,
+ "year": 2023,
+ "km2": 6.57,
+ "pair": [
+  "2022-09-24",
+  "2024-09-03"
+ ],
+ "hansen_px": 2771,
+ "found": 0.864,
+ "standing_lit": 0.007,
+ "loss_ha": 27.7,
+ "of_loss_in_hansen": 0.657,
+ "pictures_kept": 16,
+ "pictures_tried": 18,
+ "pair_pictures": 2,
+ "mb": 12.8,
+ "pair_mb": 1.5,
+ "cpu_s": 1.3,
+ "median_days_wide": 5.0,
+ "year_graded_px": 2473,
+ "same_year_as_hansen": 0.996,
+ "within_a_year": 1.0,
+ "aef": {
+  "found": 0.957,
+  "standing_lit": 0.007,
+  "mb": 45.1
+ },
+ "within_31d_of_all_pictures": 0.323,
+ "ha_by_month": {
+  "2023-03": 0.4,
+  "2023-05": 22.5,
+  "2023-06": 0.2,
+  "2023-07": 0.5,
+  "2024-05": 1.2,
+  "2024-08": 2.9
+ }
+}

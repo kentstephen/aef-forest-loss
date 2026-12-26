@@ -1,0 +1,26 @@
+{
+ "0": {
+  "found": 0.846,
+  "standing_lit": 0.0016,
+  "median_alert": "2021-05-20",
+  "pictures": 30
+ },
+ "0.4": {
+  "found": 0.846,
+  "standing_lit": 0.0016,
+  "median_alert": "2021-05-20",
+  "pictures": 30
+ },
+ "0.5": {
+  "found": 0.736,
+  "standing_lit": 0.0012,
+  "median_alert": "2021-08-13",
+  "pictures": 17
+ },
+ "0.6": {
+  "found": 0.736,
+  "standing_lit": 0.0012,
+  "median_alert": "2021-08-13",
+  "pictures": 17
+ }
+}

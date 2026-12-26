@@ -1,0 +1,104 @@
+{
+ "place": "harz",
+ "year": 2021,
+ "pictures_before": 24,
+ "pictures_watched": 30,
+ "mb_watched": 24.0,
+ "forest_share": 0.588,
+ "hansen_px": 7174,
+ "standing_px": 16076,
+ "hansen_called_forest": 0.999,
+ "rules": {
+  "0.1/2": {
+   "found": 0.97,
+   "standing_lit": 0.2077,
+   "alert_px": 19512,
+   "alerts_in_hansen": 0.644,
+   "plants": {
+    "found": 0.95,
+    "within_60d": 0.8,
+    "median_days": 36.94736842100974
+   }
+  },
+  "0.1/3": {
+   "found": 0.945,
+   "standing_lit": 0.0616,
+   "alert_px": 14277,
+   "alerts_in_hansen": 0.792,
+   "plants": {
+    "found": 1.0,
+    "within_60d": 0.45,
+    "median_days": 62.63157894735923
+   }
+  },
+  "0.15/2": {
+   "found": 0.938,
+   "standing_lit": 0.1323,
+   "alert_px": 15516,
+   "alerts_in_hansen": 0.71,
+   "plants": {
+    "found": 0.95,
+    "within_60d": 0.75,
+    "median_days": 40.8947368421359
+   }
+  },
+  "0.15/3": {
+   "found": 0.897,
+   "standing_lit": 0.0329,
+   "alert_px": 11692,
+   "alerts_in_hansen": 0.839,
+   "plants": {
+    "found": 0.9,
+    "within_60d": 0.3,
+    "median_days": 70.71052631578641
+   }
+  },
+  "0.2/2": {
+   "found": 0.89,
+   "standing_lit": 0.086,
+   "alert_px": 12550,
+   "alerts_in_hansen": 0.76,
+   "plants": {
+    "found": 1.0,
+    "within_60d": 0.75,
+    "median_days": 42.02631578949513
+   }
+  },
+  "0.2/3": {
+   "found": 0.821,
+   "standing_lit": 0.0147,
+   "alert_px": 9428,
+   "alerts_in_hansen": 0.883,
+   "plants": {
+    "found": 0.9,
+    "within_60d": 0.25,
+    "median_days": 72.15789473685436
+   }
+  },
+  "0.25/2": {
+   "found": 0.819,
+   "standing_lit": 0.0521,
+   "alert_px": 10144,
+   "alerts_in_hansen": 0.811,
+   "plants": {
+    "found": 0.9,
+    "within_60d": 0.65,
+    "median_days": 46.63157894735923
+   }
+  },
+  "0.25/3": {
+   "found": 0.707,
+   "standing_lit": 0.004,
+   "alert_px": 7294,
+   "alerts_in_hansen": 0.927,
+   "plants": {
+    "found": 0.8,
+    "within_60d": 0.2,
+    "median_days": 74.78947368421359
+   }
+  }
+ },
+ "planted": 20,
+ "cpu_s_all_rules": 0.9,
+ "cpu_s_one_rule": 0.36
+}
