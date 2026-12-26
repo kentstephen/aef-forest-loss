@@ -156,19 +156,20 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
 - A winter cut in hardwoods is dated to the next leafy month, and a cut made during 2023 can be dated to early 2024.
 - It shows loss only. Growth is gradual and neither step looks for it.
 
-## Clear pictures only, and radar for the gaps (the map, `scripts/live.py`, `scripts/radar.py`)
+## Clear pictures only (the map, `scripts/live.py`; radar tried with `scripts/radar.py`)
 
 - Every pass is checked at the spot itself: at most 3% cloud, 1% snow, then left out if hazier or whiter than the pictures both
   before and after it. Comparing with the usual look of the ground instead dropped every 2026 picture at Riau, since cut soil is bright.
 - Kept: Stoddard 50 of 186 passes since 2023, Riau 14 of 157, Jasper 14 of 379. Looked at as contact sheets before the last
   change to the rule; at the two ends of the series a bright patch is let through, as it may be a new cut.
-- Radar (month averages, VH) is offered only where fewer than half the months have a clear picture, for the months without one.
+- Radar (month averages, VH) was shown for months without a clear picture and is no longer in the map: a cut is checked in optical
+  pictures. What it showed:
   Riau: cleared blocks go dark one after another and are bright again within about a year. Stoddard: the 44 ha clearcut cannot be
   seen in any of five months.
-- The map now draws one kind of mark, the embeddings' loss in orange, patches of 50 pixels (about .4 ha) and up. The Sentinel-2 watcher only dates the
+- The map draws the embeddings' loss and the newer cuts as outlines of one kind, colored by month (below), patches of 50 pixels (about .4 ha) and up. The Sentinel-2 watcher only dates the
   clicked cut, inside a 3 km square around it. Cuts newer than 2025 come from
   a second pass over the whole window (`newer` in `scripts/live.py`): this year's Sentinel-2 against the same season last year, NBR down
-  .2 on 3 clear looks and still down at the last, at 20 m, drawn in the same orange.
+  .2 on 3 clear looks and still down at the last, at 20 m.
 - That pass against the 10 m watcher on its 2026 cuts: a 62 ha square 99% within 20 m, a patchy 25 ha one 92%; 99 to 100% of what it
   marks is near something the watcher marked. Both squares are near Stoddard, and the two share a rule, so this shows agreement, not truth.
 - Cost: 344 km2 17 s for both passes; about 1,900 km2 18 s for the embeddings and 18 s for the second, 3.1 GB peak.
@@ -190,3 +191,22 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
 - The date comes from the .2 rule only, so a partial cut is dated by its barest pixels: the 50 ha one at 43.142, -72.196 says September 2025
   though more of it fell in 2026.
 - 15 to 20 s for a 3 km square, nearly all of it reading Sentinel-2; other cuts inside a square already read open at once.
+
+## The month of every cut
+
+- The scan gives each cut a year: the first embedding year from which a pixel stays past the cutoff. The years between are read only for
+  blocks with loss. Then `dates` in `scripts/live.py` reads the two clearest days a month at 20 m and takes the month where the cut's NBR,
+  less the forest's own that day, steps down the most. It is the first clear picture that shows the cut, so after cloud or bare months
+  the cut may be older.
+- Since 2023: Stoddard 119 of 127 cuts get a month, Rondonia 292 of 314, 19 to 24 s on top of the scan (52 and 64 s in all). Since 2017
+  at Stoddard: 383 of 466. The rest take the middle of their year.
+- On 11 cuts opened one by one, the click's own finer reading usually gives the same month or one or two away. Agreement, not truth: both
+  read Sentinel-2. The largest Stoddard cut says September 2025 in the scan and September 2025 to May 2026 on the click.
+- The colors start in July of the first year, since a cut late in a year first shows in the next year's embedding.
+
+## Cuts since the last embedding year, over New Year
+
+- `newer` looks at every year after the last published embedding, each against the year before it. It used to look at the current year
+  only, so in January the year just over would have dropped out.
+- Stand-in for January at Stoddard (embeddings cut off at 2024, pictures at January 15, 2026): 57 cuts found in 2025, 55 of them (99% of the
+  area) touching loss in the 2025 embedding. With today's date the result is unchanged. How much 2025 loss it misses was not measured.
