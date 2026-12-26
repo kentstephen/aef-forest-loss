@@ -3,8 +3,8 @@
   /scan/<from>/<to>/<i>/<j>/<n>  n x n blocks of 256 x 256 pixels of the published AlphaEarth mosaic, two years: a byte a pixel,
                               0 not forest, 1 forest in both, 1 + k forest lost k years after the first (the vector moved
                               past aef-biomass's frozen cutoff and the first year's land cover head says trees)
-  /watch?lon=..&lat=..        a 3 km square: every month's Sentinel-2 since three calendar years ago, opened as one lazy
-                              xarray array by lazycogs, and the watcher's alerts by the month the fall began
+  /watch?lon=..&lat=..&cut=..  a 3 km square: its clear Sentinel-2 pictures since 2019, and the watcher's alerts by the month
+                              the fall began, in the years around the cut's own
   /sky?lon=..&w=..            where the cloud is in a square's pictures, over the whole window on the screen
   /years                      the years the embeddings cover
   /newer/<i0>/<i1>/<j0>/<j1>/<last>  cuts since the last embedding year over a scanned window, from Sentinel-2
@@ -35,7 +35,9 @@ import cheap_months as c
 import watch as w
 
 aef_read = w.aef_read
-warnings.filterwarnings("ignore", "All-NaN slice")
+warnings.filterwarnings("ignore", "All-NaN")
+warnings.filterwarnings("ignore", "Mean of empty")
+START = 2019  # the pictures' first year
 BLOCK, HALF, STAC = 256, 150, "https://earth-search.aws.element84.com/v1"
 TREES = [i for i, x in enumerate(aef_read.CLASSES) if "tree" in str(x).lower()]
 SHOWN = {}  # a watched square's clear pictures, as catalog entries
@@ -95,7 +97,7 @@ def catalog(box, a, b, cloud):
     """The Sentinel-2 list over a box between two days, under a cloud share, and the file of it that lazycogs reads.
     Earth Search is asked for a year once: a list is kept while the server runs, and a square inside a window already
     listed, or a second step of the same scan, takes it from there. Pages stay at 100 entries: one is about 23 KB, and a
-    page over 6 MB comes back as a 502. One year is asked at a time, and a failed page again after a wait."""
+    page over 6 MB comes back as a 502. Three years are asked at a time, and a failed page again after a wait."""
     import rustac
     today = dt.date.today()
     out = []
@@ -106,27 +108,29 @@ def catalog(box, a, b, cloud):
 
     async def keep():
         await rustac.write(path, out)
-    with ASKING:  # two steps wanting the same list wait for one search
-        for y in range(a.year, b.year + 1):
-            have = next((v for (k, w), v in LISTS.items() if k == y and w[0] <= box[0] and w[1] <= box[1] and w[2] >= box[2] and w[3] >= box[3]
-                         and (y < today.year or v[0] == today)), None)
-            if have is None:
-                for wait in (2, 6, 15, None):
-                    try:
-                        got = asyncio.run(year(y))
-                        for it in got:  # only what is used, a tenth of the size
-                            it["links"], it["assets"] = [], {k: v for k, v in it["assets"].items() if k in ("nir08", "swir22", "scl", "visual")}
-                        have = LISTS[y, tuple(box)] = (today, got)
-                        print(f"catalog {y}: {len(got)} entries", file=sys.stderr, flush=True)
-                        break
-                    except rustac.RustacError as e:
-                        print(f"catalog {y}: {e!r}", file=sys.stderr, flush=True)
-                        if wait is None:
-                            raise RuntimeError("the Sentinel-2 catalog (Earth Search) is not answering. Try again in a minute") from e
-                        time.sleep(wait)
-                while len(LISTS) > 60:
-                    LISTS.pop(next(iter(LISTS)))
-            out += have[1]
+    def listed(y):
+        have = next((v for (k, w), v in list(LISTS.items()) if k == y and w[0] <= box[0] and w[1] <= box[1] and w[2] >= box[2] and w[3] >= box[3]
+                     and (y < today.year or v[0] == today)), None)
+        if have is None:
+            for wait in (2, 6, 15, None):
+                try:
+                    got = asyncio.run(year(y))
+                    break
+                except rustac.RustacError as e:
+                    print(f"catalog {y}: {e!r}", file=sys.stderr, flush=True)
+                    if wait is None:
+                        raise RuntimeError("the Sentinel-2 catalog (Earth Search) is not answering. Try again in a minute") from e
+                    time.sleep(wait)
+            for it in got:  # only what is used, a tenth of the size
+                it["links"], it["assets"] = [], {k: v for k, v in it["assets"].items() if k in ("blue", "nir08", "swir22", "scl", "visual")}
+            have = LISTS[y, tuple(box)] = (today, got)
+            print(f"catalog {y}: {len(got)} entries", file=sys.stderr, flush=True)
+        return have[1]
+    with ASKING, ThreadPoolExecutor(3) as ex:  # two steps wanting the same list wait for one search
+        for got in ex.map(listed, range(a.year, b.year + 1)):
+            out += got
+        while len(LISTS) > 120:
+            LISTS.pop(next(iter(LISTS)))
     ours = shapely.box(*box)  # held to each picture's true outline, as the catalog does: its bounding box is larger
     out = [it for it in out if it["properties"]["eo:cloud_cover"] < cloud and a.isoformat() <= it["properties"]["datetime"][:10] <= b.isoformat()
            and shapely.intersects(shape(it["geometry"]), ours)]
@@ -136,9 +140,11 @@ def catalog(box, a, b, cloud):
     return out, path
 
 
-def pictures(box, a, b):
-    """The least cloudy two pictures of each month that cover the whole box, and the search's file for lazycogs."""
-    items, path = catalog(box, a, b, 80)
+def pictures(box, a, b, since):
+    """The least cloudy two pictures of each month from a to b that cover the whole box, the search's file for lazycogs, and
+    every pass there is from `since` to today."""
+    items, path = catalog(box, min(a, since), dt.date.today(), 80)
+    ours = shapely.box(*box)
     best = {}
     for it in items:
         x0, y0, x1, y1 = it["bbox"]
@@ -148,7 +154,9 @@ def pictures(box, a, b):
             continue  # a few entries point at files that are not there
         p = it["properties"]
         d = dt.date.fromisoformat(p["datetime"][:10])
-        k = p.get("s2:nodata_pixel_percentage", 0)
+        # of a day's tiles, the one whose picture holds the most of the box, then the fullest. The bbox above is not enough: far
+        # from the equator a tile lies at an angle to it, and one that overlaps can hold what this one misses
+        k = (-round(shape(it["geometry"]).intersection(ours).area / ours.area, 2), p.get("s2:nodata_pixel_percentage", 0))
         if d not in best or k < best[d][0]:
             best[d] = (k, it)
     by = {}
@@ -156,7 +164,8 @@ def pictures(box, a, b):
         by.setdefault((d.year, d.month), []).append(d)
     cloud = lambda d: best[d][1]["properties"]["eo:cloud_cover"]  # noqa: E731
     days = sorted(d for ds in by.values() for d in sorted(ds, key=cloud)[:2])
-    every = sorted(best)
+    days = [d for d in days if a <= d <= b]
+    every = sorted(d for d in best if d >= since)
     return days, [best[d][1] for d in days], path, [best[d][1] for d in every]
 
 
@@ -372,21 +381,25 @@ def season(V, o, forest, days=None):
     return w.leafy(V[back], o[back], forest, days)
 
 
-def watch(lon, lat):
+def watch(lon, lat, cut=None):
+    """The clear pictures of a square since START, and the month each pixel fell. The month is looked for around the year
+    the scan gave the cut: from the January before it, since a cut late in a year can show up in the next one, to the end
+    of the year after, held against the year before those. With no cut, over the last three years."""
     r, q = int((c.Y0 - lat) / c.RES), int((lon - c.X0) / c.RES)
     r, q = r // 30 * 30, q // 30 * 30  # neighboring asks share a square
-    if (r, q) in DONE:
-        return DONE[r, q]
+    if (r, q, cut) in DONE:
+        return DONE[r, q, cut]
     t0 = time.time()
     west, north = c.X0 + (q - HALF) * c.RES, c.Y0 - (r - HALF) * c.RES
     box = (west, north - 2 * HALF * c.RES, west + 2 * HALF * c.RES, north)
     today = dt.date.today()
-    first = today.year - 2  # watched from January two years ago; the year before it is what it is held against
+    first = cut - 1 if cut else today.year - 2  # watched from this January on; the year before it is what it is held against
+    until = min(today, dt.date(cut + 1, 12, 31)) if cut else today
     _, years = mosaic()
-    year = min(first - 1, years[-1])
+    year = max(years[0], min(first - 1, years[-1]))
     pool = ThreadPoolExecutor(1)
     trees = pool.submit(lambda: trees_of(aef_read.raw((r - HALF, r + HALF, q - HALF, q + HALF), year)))
-    days, items, path, every = pictures(box, dt.date(first - 1, 1, 1), today)
+    days, items, path, every = pictures(box, dt.date(first - 1, 1, 1), until, dt.date(START, 1, 1))
     t_s = time.time()
     if not items:
         raise ValueError("No Sentinel-2 picture covers this square")
@@ -417,7 +430,7 @@ def watch(lon, lat):
     shown_days = [dt.date.fromisoformat(it["properties"]["datetime"][:10]) for it, _ in shown]
     so = np.array([d.toordinal() for d in shown_days], float)
     shown_leaf = season(V, o, trees, so) if trees.sum() >= 200 and len(so) else np.ones(len(so), bool)
-    out = dict(west=west, north=north, res=c.RES, n=2 * HALF, first=first, lon=lon, lat=lat, forest_year=year,
+    out = dict(west=west, north=north, res=c.RES, n=2 * HALF, first=first, start=START, cut=cut, lon=lon, lat=lat, forest_year=year,
                forest_share=round(float(trees.mean()), 3), goes_bare=bool(not leaf.all()), step=base64.b64encode(step.tobytes()).decode(),
                pictures=[dict(date=d.isoformat(), clear=round(k, 3), leaf=bool(g), cloud=round(float(it["properties"]["eo:cloud_cover"]), 1),
                               href=it["assets"]["visual"]["href"]) for (it, k), d, g in zip(shown, shown_days, shown_leaf)], passes=len(every), seconds=round(time.time() - t0, 1))
@@ -425,21 +438,22 @@ def watch(lon, lat):
     out["summer"] = summers(V, o, conf, start)
     out["looked"] = sorted({dt.date.fromordinal(int(d)).strftime("%Y-%m") for d in o[new][leaf[new]]})  # months a cut could be told in
     SHOWN[r, q] = [it for it, _ in shown]
-    DONE[r, q] = out
+    DONE[r, q, cut] = out
     return out
 
 
 def sky(lon, lat, w, s, e, n):
     """Where the cloud is in each of a square's pictures over the whole window on the screen, which is far wider than the
     square they were picked for: a grid of 96 columns, a bit a cell, from the pictures' own cloud labels read small.
-    Ground that is labeled cloud in over 40% of the pictures is bright ground and not cloud."""
+    Ground that is labeled cloud in over 40% of the pictures is bright ground and not cloud. Haze and smoke carry no label:
+    they lift the blue of the whole window, so each picture gets how far its blue is over the clearest quarter's, in 1/10000."""
     import rustac
 
     import lazycogs
     r, q = int((c.Y0 - lat) / c.RES) // 30 * 30, int((lon - c.X0) / c.RES) // 30 * 30
     items = SHOWN[r, q]
     if not items:
-        return dict(box=[w, s, e, n], rows=0, cols=0, bits="")
+        return dict(box=[w, s, e, n], rows=0, cols=0, bits="", haze=[])
     t0, res = time.time(), (e - w) / 96
     rows = max(1, int((n - s) / res))
     box = (w, n - rows * res, w + 96 * res, n)
@@ -450,16 +464,25 @@ def sky(lon, lat, w, s, e, n):
     asyncio.run(keep())
     try:
         near = [it for it in items if it["bbox"][0] < box[2] and it["bbox"][2] > box[0] and it["bbox"][1] < box[3] and it["bbox"][3] > box[1]]
-        g = lazycogs.open(path, bbox=box, crs="EPSG:4326", resolution=res, bands=["scl"], ids=[it["id"] for it in near],
-                          max_concurrent_reads=64, store=lazycogs.store_for(path, skip_signature=True, asset="scl")).load().values[0]
+        kw = dict(bbox=box, crs="EPSG:4326", resolution=res, ids=[it["id"] for it in near], max_concurrent_reads=64,
+                  store=lazycogs.store_for(path, skip_signature=True, asset="scl"))
+        with ThreadPoolExecutor(2) as ex:
+            g, blue = ex.map(lambda b: lazycogs.open(path, bands=[b], **kw).load().values[0], ("scl", "blue"))
     finally:
         Path(path).unlink(missing_ok=True)
     if len(g) != len(items):
         raise ValueError("The cloud labels came back for other dates than asked")
+    blue = blue.astype(np.float32)
+    for v, it in zip(blue, near):  # the 1000 that newer files can carry (cheap_months.nbr)
+        p = it["properties"]
+        if (v > 0).any() and np.percentile(v[v > 0], 1) >= 900 and str(p.get("s2:processing_baseline", "00.00")) >= "04.00" and not p.get("earthsearch:boa_offset_applied", False):
+            v -= 1000
+    blue[(blue <= 0) | (g == 0)] = np.nan
+    haze = np.nan_to_num(np.nanmedian((blue - np.nanpercentile(blue, 25, axis=0)).reshape(len(blue), -1), 1))
     cloud = np.isin(g, [8, 9, 10])
     cloud &= cloud.mean(0) <= .4
     print(f"sky: {len(g)} pictures, {g.shape[1]}x{g.shape[2]}, {time.time() - t0:.1f} s", file=sys.stderr, flush=True)
-    return dict(box=box, rows=g.shape[1], cols=g.shape[2], bits=base64.b64encode(np.packbits(cloud.ravel()).tobytes()).decode())
+    return dict(box=box, rows=g.shape[1], cols=g.shape[2], haze=[round(float(v)) for v in haze], bits=base64.b64encode(np.packbits(cloud.ravel()).tobytes()).decode())
 
 
 class Answers(http.server.BaseHTTPRequestHandler):
@@ -476,7 +499,7 @@ class Answers(http.server.BaseHTTPRequestHandler):
                 body, kind = newer(*(int(v) for v in p[1:6])), "application/octet-stream"
             elif p[0] == "watch":
                 a = urllib.parse.parse_qs(u.query)
-                body = json.dumps(watch(float(a["lon"][0]), float(a["lat"][0]))).encode()
+                body = json.dumps(watch(float(a["lon"][0]), float(a["lat"][0]), int(a["cut"][0]) if "cut" in a else None)).encode()
             elif p[0] == "sky":
                 a = {k: float(v[0]) for k, v in urllib.parse.parse_qs(u.query).items()}
                 body = json.dumps(sky(*(a[k] for k in ("lon", "lat", "w", "s", "e", "n")))).encode()

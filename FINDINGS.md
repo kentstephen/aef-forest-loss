@@ -199,7 +199,17 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
 - Finding the month of every cut in the scan was tried and taken out: 119 of 127 cuts at Stoddard and 292 of 314 at Rondonia got one, usually
   within a month or two of the click's own answer, but it took 20 to 200 s more than the scan itself.
 
+- "Lost" is the first year of cuts, 2020 to 2024, read against the embeddings of the year before. The embeddings could show cuts from 2018, but the
+  pictures start in 2019: 2018 has about as many clear days as later years at nine of ten places (not Riau), 2017 is thinner at all ten.
+- The month is looked for from the January before the scan's year to the end of the year after. A click took 19 to 24 s, with pictures since 2019.
+
 ## The catalog and the clouds
+
+- A catalog entry's bbox can hold a square that its picture does not: far from the equator a tile lies at an angle to it. Two squares near
+  Arkhangelsk kept 5 and 6 pictures of about 580 passes, and Before and After fell on the same one. Of a day's tiles, the one whose footprint holds
+  the most of the square is now used: 83 and 90 pictures there, 95 at Stoddard as before.
+- Haze and smoke carry no cloud label. `sky` also gives how far each picture's blue lies over the clearest quarter's; the slider leaves out
+  pictures over .01, any cloud over .1% of the window, and where trees go bare those more than 75 days from midsummer.
 
 - Earth Search answers a page over about 6 MB with a 502: a page of 100 entries (2 MB) works, one of 400 does not, and 250 is at the edge. `catalog` asks
   for 100 a page, a year at a time, and reuses a list for every later step and click inside the same window.

@@ -8,7 +8,7 @@
 1. Go to a forest: the base map is Sentinel-2 or canopy height (Meta's version 2, streamed as cloud files).
 2. Scan the view: two years of the published AlphaEarth embeddings, no model run, mark the forest lost between them, and
    Sentinel-2 marks what was cut since.
-3. Load imagery at a marked spot, or anywhere: Sentinel-2 of the last two to three years, and the month each cut began.
+3. Load imagery at a marked spot, or anywhere: Sentinel-2 since 2019, and the month the cut began.
 
 This process answers the page's requests (scripts/live.py, on FOREST_DATA_PORT); the browser draws with deck.gl-raster.
 Run: uvx marimo run --sandbox forest_watch.py
@@ -48,7 +48,9 @@ def _(HERE, PORT, anywidget, cheap_months, json, traitlets):
         _esm = HERE / "web" / "forest_watch.js"
         data = traitlets.Unicode("{}").tag(sync=True)
 
-    _places = [[k.replace("-", " ").title(), v[0], v[1]] for k, v in cheap_months.PLACES.items()]
+    _where = {"jasper": "Canada", "quebec": "Canada", "british-columbia": "Canada", "rondonia": "Brazil", "xingu": "Brazil", "riau": "Indonesia",
+              "arkhangelsk": "Russia", "harz": "Germany"}
+    _places = [[k.replace("-", " ").title() + (f", {_where[k]}" if k in _where else ""), v[0], v[1]] for k, v in cheap_months.PLACES.items()]
     ForestWatch(data=json.dumps({"port": PORT, "places": _places, "start": "Stoddard"}))
     return
 
