@@ -166,7 +166,7 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
   pictures. What it showed:
   Riau: cleared blocks go dark one after another and are bright again within about a year. Stoddard: the 44 ha clearcut cannot be
   seen in any of five months.
-- The map draws the embeddings' loss and the newer cuts as outlines of one kind, colored by month (below), patches of 50 pixels (about .4 ha) and up. The Sentinel-2 watcher only dates the
+- The map draws the embeddings' loss and the newer cuts as outlines of one kind, colored by year (below), patches of 50 pixels (about .4 ha) and up. The Sentinel-2 watcher only dates the
   clicked cut, inside a 3 km square around it. Cuts newer than 2025 come from
   a second pass over the whole window (`newer` in `scripts/live.py`): this year's Sentinel-2 against the same season last year, NBR down
   .2 on 3 clear looks and still down at the last, at 20 m.
@@ -192,17 +192,19 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
   though more of it fell in 2026.
 - 15 to 20 s for a 3 km square, nearly all of it reading Sentinel-2; other cuts inside a square already read open at once.
 
-## The month of every cut
+## The year of every cut, and the month on a click
 
 - The scan gives each cut a year: the first embedding year from which a pixel stays past the cutoff. The years between are read only for
-  blocks with loss. Then `dates` in `scripts/live.py` reads the two clearest days a month at 20 m and takes the month where the cut's NBR,
-  less the forest's own that day, steps down the most. It is the first clear picture that shows the cut, so after cloud or bare months
-  the cut may be older.
-- Since 2023: Stoddard 119 of 127 cuts get a month, Rondonia 292 of 314, 19 to 24 s on top of the scan (52 and 64 s in all). Since 2017
-  at Stoddard: 383 of 466. The rest take the middle of their year.
-- On 11 cuts opened one by one, the click's own finer reading usually gives the same month or one or two away. Agreement, not truth: both
-  read Sentinel-2. The largest Stoddard cut says September 2025 in the scan and September 2025 to May 2026 on the click.
-- The colors start in July of the first year, since a cut late in a year first shows in the next year's embedding.
+  blocks with loss. A cut late in a year can first show in the next one. The month is worked out only for a cut that is clicked.
+- Finding the month of every cut in the scan was tried and taken out: 119 of 127 cuts at Stoddard and 292 of 314 at Rondonia got one, usually
+  within a month or two of the click's own answer, but it took 20 to 200 s more than the scan itself.
+
+## The catalog and the clouds
+
+- Earth Search answers a page over about 6 MB with a 502: a page of 100 entries (2 MB) works, one of 400 does not, and 250 is at the edge. `catalog` asks
+  for 100 a page, a year at a time, and reuses a list for every later step and click inside the same window.
+- Pictures are clear in the 3 km around a cut but the window shows far more. `sky` reads the pictures' cloud labels over the whole window (1 to 2 s), and
+  Before, After and the slider choose by it. Riau has no picture of 2023 free of cloud: the best has 3% of the window under it.
 
 ## Cuts since the last embedding year, over New Year
 

@@ -56,9 +56,8 @@ const CSS = HIDE.map((t) => `html.${FIT} [data-testid='${t}']`).join(",") + `,ht
 .fw-spots button{display:flex;justify-content:space-between;gap:6px;border:1px solid var(--line);background:none;border-radius:7px;padding:2px 8px;cursor:pointer;font-size:12.5px}
 .fw-spots button:hover,.fw-spots button.on{background:var(--sel);border-color:rgba(255,255,255,.3)}
 .fw-spots span{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.fw-bars{display:block;width:100%;height:46px;margin-top:4px}
-.fw-ramp{display:flex;height:8px;border-radius:3px;overflow:hidden;margin-top:2px}.fw-ramp i{flex:1}
-.fw-yrs{display:flex;margin-top:3px;font-size:12px}.fw-yrs span{min-width:0;border-left:1px solid var(--faint);padding-left:4px;white-space:nowrap}.fw-yrs em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.fw-bars{display:flex;align-items:flex-end;gap:4px;margin-top:4px;font-size:12px;text-align:center}
+.fw-bars div{flex:1;min-width:0}.fw-bars i{display:block;border-radius:2px 2px 0 0;margin:1px 0 3px}.fw-bars em{font-style:normal;font-size:11px;color:var(--muted)}
 .fw-sw{width:13px;height:11px;border:2px solid;border-radius:2px;flex:none}
 .fw-key{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:8px}
 .fw-key i{width:34px;height:8px;border-radius:2px;flex:none}
@@ -243,14 +242,9 @@ function render({ model, el }) {
     for (let y = ty(b.getNorth()); y <= ty(b.getSouth()); y++) for (let x = tx(b.getWest()); x <= tx(b.getEast()); x++) { const k = quadkey(x, y, 10); out.push(canopy("chm-" + k, CHM + "chm/" + k + ".tif")); }
     return out.slice(0, 40);
   };
-  // One color a month, from July of the scan's first year (a cut late in it first shows in the next year's embedding) to this month. A cut whose month is not known takes the
-  // middle of its year.
-  const steps = () => (THIS - S.since - 1) * 12 + 6 + new Date().getMonth() + 1;
-  const stepOf = (ym) => (+ym.slice(0, 4) - S.since - 1) * 12 + 6 + +ym.slice(5, 7) - 1;
-  const hue = (k) => viridis(steps() > 1 ? k / (steps() - 1) : 1);
-  const cutStep = (d) => Math.max(0, Math.min(steps() - 1, stepOf(d.month ? d.month[1] : `${d.year}-07`)));
-  const mon = (ym) => `${MON[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
-  const swatch = (d) => `<i class='fw-sw' style='border-color:${css(hue(cutStep(d)))}'></i>`;
+  // One color a year, from the year after the scan's first to this one; the month is told on a click
+  const hue = (y) => viridis(THIS - S.since > 1 ? (y - S.since - 1) / (THIS - S.since - 1) : 1);
+  const swatch = (y) => `<i class='fw-sw' style='border-color:${css(hue(y))}'></i>`;
   const ring = (w, n, dx, dy) => [[w, n], [w + dx, n], [w + dx, n - dy], [w, n - dy], [w, n]];
   function draw() {
     if (!S.mapReady) return;
@@ -259,9 +253,9 @@ function render({ model, el }) {
     if (S.base === "chm") L.push(...canopyLayers());
     if (pic && S.base === "sat") L.push(new COGLayer({ id: "s2-" + pic.date, source: pic.href, pool, getTileData: photo, onTileUnload: drop, renderTile: (d) => ({ image: d.image, renderPipeline: [{ module: Gamma, props: { power: 1 / S.gamma } }] }), updateTriggers: { renderTile: S.gamma }, onTileError: (e) => console.error(e) }));
     const open = { getPath: (d) => d.path, widthUnits: "meters", widthMinPixels: .9, widthMaxPixels: 1.75, jointRounded: true, visible: S.marks };
-    L.push(new PathLayer({ ...open, id: "lost", pickable: true, onClick: (i) => { const [lon, lat] = i.coordinate, d = i.object; if (S.sel) return true; goSpot(S.spots.find((x) => x.shape === d) || S.spots.find((x) => within(x.shape.path, ...d.path[0])) || { lon, lat }); return true; }, data: S.sel ? S.lost.filter((d) => d.id === S.sel.id && d.year === S.sel.year) : S.lost, getColor: (d) => hue(cutStep(d)), getWidth: 24, updateTriggers: { getColor: [S.since, S.dated] } }));
+    L.push(new PathLayer({ ...open, id: "lost", pickable: true, onClick: (i) => { const [lon, lat] = i.coordinate, d = i.object; if (S.sel) return true; goSpot(S.spots.find((x) => x.shape === d) || S.spots.find((x) => within(x.shape.path, ...d.path[0])) || { lon, lat }); return true; }, data: S.sel ? S.lost.filter((d) => d.id === S.sel.id && d.year === S.sel.year) : S.lost, getColor: (d) => hue(d.year), getWidth: 24, updateTriggers: { getColor: S.since } }));
 
-    overlay.setProps({ layers: L, onClick: (i) => { if (!i.object && i.coordinate) ground(...i.coordinate); }, getCursor: ({ isHovering }) => isHovering ? "pointer" : "grab", getTooltip: ({ object }) => object?.px && S.px && !S.sel ? `${object.month ? mon(object.month[1]) : object.year}, ${ha1(object.px * S.px)} ha` : null });
+    overlay.setProps({ layers: L, onClick: (i) => { if (!i.object && i.coordinate) ground(...i.coordinate); }, getCursor: ({ isHovering }) => isHovering ? "pointer" : "grab", getTooltip: ({ object }) => object?.px && S.px && !S.sel ? `${object.year}, ${ha1(object.px * S.px)} ha` : null });
   }
   let wait = 0;
   map.on("move", () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(draw); });
@@ -281,7 +275,7 @@ function render({ model, el }) {
       S.sure = size; tell(`This view is ${(H * W * 4.7 / 1000).toFixed(1)} to ${(H * W * 2.35 * (to - from + 1) / 1000).toFixed(1)} GB of embeddings, around ${Math.ceil(H * W * .08 / 60)} to ${Math.ceil(H * W * .04 * (to - from + 1) / 60)} minutes. Scan again to read it all, or zoom in.`, true); return;
     }
     const all = new Uint8Array(H * W * B * B);
-    S.lost = []; S.spots = []; S.scanned = null; S.sel = null; S.since = from; S.dated = 0;
+    S.lost = []; S.spots = []; S.scanned = null; S.sel = null; S.since = from;
     const cuts = (a, W, west, north) => perimeters(settle(a.map((v) => v > 1 ? v : 0), W), W, a.length / W, west, north).map((d) => ({ ...d, year: from + d.value - 1 })).sort((p, r) => p.year - r.year);
     for (let i = i0; i <= i1; i += N2) for (let j = j0; j <= j1; j += N2) jobs.push([i, j]);
     const mid = [(i0 + i1 - 1) / 2, (j0 + j1 - 1) / 2]; jobs.sort((p, r) => Math.hypot(p[0] - mid[0], p[1] - mid[1]) - Math.hypot(r[0] - mid[0], r[1] - mid[1]));
@@ -325,18 +319,7 @@ function render({ model, el }) {
       S.lost = cuts(all, W * B, X0 + j0 * B * RES, Y0 - i0 * B * RES);  // again as one, so no patch is cut at a block's edge
       spots(all, (b.getNorth() + b.getSouth()) / 2);
       S.scanned = { from, to, km2: H * W * B * B * S.px / 100, sec: (performance.now() - t0) / 1000, mb: (now - was) / 1e6, s2, late };
-      found(); draw();
-      // the month of each cut, for its color
-      let undated = "";
-      if (S.spots.length) {
-        tell("Finding the month of each cut in Sentinel-2");
-        const r = await fetch(API + "/dates", { method: "POST", body: JSON.stringify({ from, blocks: [i0, i1, j0, j1], cuts: S.spots.map((s) => ({ year: s.shape.year, some: s.shape.some })) }) }), got = await r.json();
-        if (me !== run) return;
-        if (r.ok) { S.spots.forEach((s, i) => { for (const d of S.lost) if (d.id === s.shape.id && d.year === s.shape.year) d.month = got[i]; }); S.lost.sort((p, n) => cutStep(p) - cutStep(n)); S.lost = [...S.lost]; S.dated = me; } else undated = got.error || "read failed";
-      }
-      S.scanned.sec = (performance.now() - t0) / 1000;
-      if (undated) tell("Colored by year only, the months could not be read: " + undated, true);
-      else tell(bad ? `${bad} of ${total} reads failed; the totals leave them out` : late ? `Cuts since ${S.to} are not included: ${late}` : "", bad || late);
+      tell(bad ? `${bad} of ${total} reads failed; the totals leave them out` : late ? `Cuts since ${S.to} are not included: ${late}` : "", bad || late);
     } catch (e) { if (me === run) tell("The scan failed: " + e.message, true); }
     if (me === run) { S.scanning = 0; found(); draw(); }
   }
@@ -346,32 +329,19 @@ function render({ model, el }) {
     S.spots = S.lost.filter((d) => !d.hole).map((d) => ({ ha: d.px * S.px, lon: d.at[0], lat: d.at[1], shape: d })).sort((a, b) => b.ha - a.ha);
     S.ha = S.spots.reduce((a, b) => a + b.ha, 0);
   }
-  // hectares a month over the color ramp; ground with a year but no month is spread over its year, fainter
+  // hectares a year, each bar in its year's color on the map
   function bars(R) {
-    const N = steps(), sure = new Array(N).fill(0), faint = new Array(N).fill(0), W = 288, H = 46, bw = W / N;
-    for (const s of S.spots) {
-      if (s.shape.month) { sure[cutStep(s.shape)] += s.ha; continue; }
-      const a = (s.shape.year - S.since - 1) * 12 + 6, e = Math.min(N, a + 12); for (let k = a; k < e; k++) faint[k] += s.ha / (e - a);
-    }
-    const top = Math.max(...sure.map((v, k) => v + faint[k]), .01), yearOf = (k) => S.since + Math.floor((k + 6) / 12), at = (k) => `${MON[(k + 6) % 12]} ${yearOf(k)}`; let g = "", yr = "";
-    for (let k = 0; k < N; k++) {
-      const f = H * faint[k] / top, h = H * sure[k] / top, r = (y, t, o) => t > .05 ? `<rect x='${k * bw}' y='${y}' width='${Math.max(bw - .6, .8)}' height='${t}' fill='${css(hue(k))}' fill-opacity='${o}'/>` : "";
-      g += `<g><title>${at(k)}: ${ha1(sure[k])} ha${faint[k] > .05 ? `, and a share of ${yearOf(k)}'s undated cuts` : ""}</title><rect x='${k * bw}' y='0' width='${bw}' height='${H}' fill='transparent'/>${r(H - f, f, .35)}${r(H - f - h, h, 1)}</g>`;
-    }
-    for (let y = S.since; y <= THIS; y++) {
-      const n = y === S.since ? 6 : Math.min(12, N - (y - S.since - 1) * 12 - 6), t = S.spots.reduce((v, s) => v + (yearOf(cutStep(s.shape)) === y ? s.ha : 0), 0), few = THIS - S.since <= 4;
-      yr += `<span style='flex:${n} 0 0' title='${y === S.since ? "July to December " : ""}${y}: ${ha1(t)} ha'>${n < 4 ? "" : few ? y : "'" + String(y).slice(2)}${few && n >= 4 ? `<em>${ha1(t)} ha</em>` : ""}</span>`;
-    }
-    return `<p class='fw-sub'>Hectares cut each month</p><svg class='fw-bars' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'>${g}</svg><div class='fw-ramp'>${Array.from({ length: N }, (_, k) => `<i style='background:${css(hue(k))}'></i>`).join("")}</div><div class='fw-yrs'>${yr}</div>`;
+    const Y = Array.from({ length: (R.late ? R.to : THIS) - R.from }, (_, i) => R.from + 1 + i), ha = Y.map((y) => S.spots.reduce((t, s) => t + (s.shape.year === y ? s.ha : 0), 0)), top = Math.max(...ha, .01), few = Y.length <= 5;
+    return `<p class='fw-sub'>Hectares cut each year</p><div class='fw-bars'>${Y.map((y, i) => `<div title='${y}: ${ha1(ha[i])} ha'><em>${few ? ha1(ha[i]) : ""}</em><i style='height:${Math.max(3, 40 * ha[i] / top)}px;background:${css(hue(y))}'></i>${few ? y : "'" + String(y).slice(2)}</div>`).join("")}</div>`;
   }
   function found() {
     const R = S.scanned;
     q("found").innerHTML = !R ? "<p class='fw-sub'>Go to a forest and scan it, or load imagery at the center of the map.</p>" :
       `<div class='fw-big'><b>${ha1(S.ha)}</b><span>hectares of forest lost<br>${R.from} to ${R.late ? R.to : "now"}, ${S.spots.length} cuts</span></div>` +
       bars(R) +
-      `<p class='fw-sub'>Largest cuts. Click one here or on the map to see its pictures and month.</p>` +
-      `<div class='fw-spots' style='margin-top:5px'>${S.spots.slice(0, 8).map((s, i) => `<button data-i='${i}'><span>${swatch(s.shape)}${s.shape.month ? mon(s.shape.month[1]) : s.shape.year}</span><span>${ha1(s.ha)} ha</span></button>`).join("")}</div>` +
-      `<p class='fw-sub'>A cut's month is the first clear picture that shows it; after a cloudy or leafless stretch it may be older. ${Math.round(R.km2)} km² scanned in ${R.sec.toFixed(0)} s.</p>`;
+      `<p class='fw-sub'>Largest cuts. Click one here or on the map for its month and pictures.</p>` +
+      `<div class='fw-spots' style='margin-top:5px'>${S.spots.slice(0, 8).map((s, i) => `<button data-i='${i}'><span>${swatch(s.shape.year)}${s.shape.year}</span><span>${ha1(s.ha)} ha</span></button>`).join("")}</div>` +
+      `<p class='fw-sub'>A cut late in a year can show up in the next one. ${Math.round(R.km2)} km² scanned in ${R.sec.toFixed(0)} s.</p>`;
     card.querySelectorAll(".fw-spots button").forEach((b) => { b.onclick = () => goSpot(S.spots[+b.dataset.i], true); });
   }
 
@@ -386,13 +356,16 @@ function render({ model, el }) {
   card.addEventListener("click", (e) => { if (S.sel && !e.target.closest("button,select,label")) release(); });
   // back to every cut, with the pictures put away
   const release = () => {
-    ask++; S.sel = S.look = null; time.classList.remove("up"); q("look").disabled = false; tell(""); S.marks = true; state();
+    ask++; S.sel = S.look = null; time.classList.remove("up"); q("look").disabled = false; if (!S.scanning) tell(""); S.marks = true; state();
     card.querySelectorAll(".fw-spots button").forEach((b) => b.classList.remove("on")); draw();
   };
   const goSpot = (s, listed) => {
     card.querySelectorAll(".fw-spots button").forEach((b) => b.classList.toggle("on", S.spots[+b.dataset.i] === s));
-    // a click never moves or zooms the map. Only a cut picked from the list that is outside the window is slid into it, at the same zoom
-    if (listed && !map.getBounds().contains([s.lon, s.lat])) map.panTo([s.lon, s.lat]);
+    // a click never moves or zooms the map. Only a cut picked from the list that is outside the
+    // window or behind a card is slid into the open, at the same zoom
+    const at = map.project([s.lon, s.lat]), w = box.clientWidth, h = box.clientHeight, wide = w > 820, c = card.getBoundingClientRect(), o = box.getBoundingClientRect();
+    const hidden = at.x < 0 || at.y < 0 || at.x > w || at.y > h || (at.x < c.right - o.left + 10 && at.y > c.top - o.top - 10) || at.y > h - 140;
+    if (listed && hidden) map.panTo([s.lon, s.lat], { offset: wide ? [160, -70] : [0, 0] });
     look(s.lon, s.lat, s.shape);
   };
   const read = [];  // the squares already read: a cut inside one of them needs nothing more
@@ -402,7 +375,7 @@ function render({ model, el }) {
     let o = read.find(has);
     if (!o) {
       // the last cut's pictures and dates go at once, so nothing on the page speaks for another cut
-      S.look = null; q("look").disabled = true; tell(""); draw();
+      S.look = null; q("look").disabled = true; if (!S.scanning) tell(""); draw();
       time.innerHTML = `<div class='fw-th'><b>${shape ? "Finding when this was cut" : "Loading the pictures here"}<small>About 15 seconds</small></b></div><div class='fw-load'><i></i></div>`;
       time.classList.add("up");
       try {
@@ -416,24 +389,43 @@ function render({ model, el }) {
       o.steps = Uint8Array.from(atob(o.step), (c) => c.charCodeAt(0)); o.seen = o.pictures.length;
       read.unshift(o); read.length = Math.min(read.length, 12);
     }
+    await clouds(o); if (me !== ask) return;
     q("look").disabled = false;
     const n = o.n, a = o.steps, last = new Date(), N = (last.getFullYear() - o.first) * 12 + last.getMonth() + 1, cut = new Array(N).fill(0), area = (RES * 111320) ** 2 * Math.cos(o.lat * Math.PI / 180) / 1e4;
     S.px ||= area;
     // the bars are the clicked cut alone: the pixels inside its outline, by the month they fell
     if (shape) for (let i = 0; i < a.length; i++) if (a[i] && within(shape.path, o.west + (i % n + .5) * RES, o.north - (Math.floor(i / n) + .5) * RES)) cut[a[i] - 1] += area;
     S.look = { ...o, shape, cut, N, span: span(cut) };
-    S.base = "sat"; S.pic = Math.max(0, after());
-    tell(o.pictures.length ? "" : `None of the ${o.passes} passes here since ${o.first - 1} is clear`, true); state(); timeline(); draw();
+    S.over = overcast(); S.base = "sat"; S.pic = Math.max(0, after());
+    if (!S.scanning || !o.pictures.length) tell(o.pictures.length ? "" : `None of the ${o.passes} passes here since ${o.first - 1} is clear`, true); state(); timeline(); draw();
   }
-  const good = () => S.look.pictures.map((p, i) => [p, i]).filter(([p]) => p.clear >= .9);
+  // The pictures were picked for the 3 km around the cut, but the window shows far more: how much of what is on the screen
+  // is under cloud in each. Read again only when the window goes past what was read.
+  async function clouds(o) {
+    const b = map.getBounds(), w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth(), k = o.sky?.box, eps = (e - w) / 90;
+    if (k && w >= k[0] - eps && s >= k[1] - eps && e <= k[2] + eps && n <= k[3] + eps) return;
+    try {
+      const r = await fetch(`${API}/sky?lon=${o.lon}&lat=${o.lat}&w=${w}&s=${s}&e=${e}&n=${n}`), g = await r.json();
+      if (!r.ok) throw new Error(g.error);
+      const raw = Uint8Array.from(atob(g.bits), (c) => c.charCodeAt(0)); o.sky = { ...g, at: (i) => raw[i >> 3] >> (7 - (i & 7)) & 1 };
+    } catch (x) { console.error("cloud labels:", x.message); }
+  }
+  function overcast() {
+    const g = S.look.sky, b = map.getBounds(); if (!g?.rows) return S.look.pictures.map(() => 0);
+    const cell = (g.box[2] - g.box[0]) / g.cols, lim = (v, m) => Math.max(0, Math.min(m, v));
+    const x0 = lim(Math.floor((b.getWest() - g.box[0]) / cell), g.cols - 1), x1 = lim(Math.ceil((b.getEast() - g.box[0]) / cell), g.cols), y0 = lim(Math.floor((g.box[3] - b.getNorth()) / cell), g.rows - 1), y1 = lim(Math.ceil((g.box[3] - b.getSouth()) / cell), g.rows);
+    return S.look.pictures.map((_, i) => { let c = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) c += g.at((i * g.rows + y) * g.cols + x); return c / Math.max(1, (y1 - y0) * (x1 - x0)); });
+  }
+  // the pictures the line offers: under half a percent cloud over the window, and always Before and After
+  const offered = () => { const v = S.over, two = [before(), after()]; return S.look.pictures.map((_, i) => i).filter((i) => v[i] <= .005 || two.includes(i)); };
   // Before and After: the least cloudy pictures either side of the clicked cut, within a year of it where there is one, in
   // leaf where the trees go bare. Without a cut, or a month for it: of the first year read, and of the newest.
   const least = (from, to) => {
     const all = S.look.pictures.map((p, i) => [p, i]).filter(([p]) => p.date >= from && p.date < to), leaf = all.filter(([p]) => p.leaf && p.clear >= .9);
     const pool = leaf.length ? leaf : all; if (!pool.length) return null;
-    // where the trees go bare, a day away from midsummer costs as much as a tenth of a percent of cloud: no fall color if it can be helped
+    // where the trees go bare, eleven days away from midsummer cost as much as a tenth of a percent of the window under cloud: fall color hides a cut
     const off = (d) => { const t = new Date(d), k = Math.abs((t - new Date(t.getFullYear(), S.look.lat < 0 ? 0 : 6, 15)) / 864e5); return Math.min(k, 365 - k); };
-    const cost = ([p]) => 300 * (1 - p.clear) + p.cloud + (S.look.goes_bare ? .1 * off(p.date) : 0);
+    const cost = ([p, i]) => 300 * (1 - p.clear) + 5000 * S.over[i] + .1 * p.cloud + (S.look.goes_bare ? .45 * off(p.date) : 0);
     return pool.reduce((m, x) => cost(x) < cost(m) ? x : m)[1];
   };
   const year = (n) => `${S.look.first - 1 + n}-01-01`;
@@ -448,9 +440,9 @@ function render({ model, el }) {
     const yr = o.shape?.year, told = !o.shape ? "Pictures here" : !o.span ? (yr < o.first ? `Cut in ${yr}` : `Cut in ${yr}, month unclear`) : o.span[0] === o.span[1] ? `Cut in ${when(o.span[0])}` : `Cut ${when(o.span[0])} to ${when(o.span[1])}`;
     const note = o.shape && !o.span && yr < o.first ? `Pictures here start in ${o.first - 1}` : o.goes_bare && o.span && !leafBefore && top1 === o.span[0] ? "or the winter before it" : "";
     const A = Date.UTC(o.first - 1, 0, 1), Z = Date.UTC(THIS + 1, 0, 1), X = (d) => 100 * (Date.parse(d) - A) / (Z - A);
-    const fell = o.span ? `<i style='left:${X(month(o.span[0]))}%;width:${X(month(o.span[1] + 1)) - X(month(o.span[0]))}%;background:${css(hue(Math.max(0, Math.min(steps() - 1, stepOf(month(o.span[1]))))))}'></i>` : "";
+    const fell = o.span ? `<i style='left:${X(month(o.span[0]))}%;width:${X(month(o.span[1] + 1)) - X(month(o.span[0]))}%;background:${css(hue(Math.max(S.since + 1, Math.min(THIS, yr || THIS))))}'></i>` : "";
     const ticks = Array.from({ length: (THIS - o.first + 2) * 12 }, (_, k) => `<s${k % 12 ? "" : " class='y'"} style='left:${X(month(k - 12))}%'></s>`).join("");
-    time.innerHTML = `<div class='fw-th'><b>${told}<small>${note}</small></b><b style='text-align:center'><span data-t='date'></span></b><div class='fw-seg' data-t='ba'><button data-v='before'>Before</button><button data-v='after'>After</button></div></div>` +
+    time.innerHTML = `<div class='fw-th'><b>${told}<small>${note}</small></b><b style='text-align:center'><span data-t='date'></span></b><div class='fw-seg' data-t='ba'><button data-v='before'>Before</button><button data-v='after'>After</button></div><kbd>Space</kbd></div>` +
       `<div class='fw-track' data-t='track' title='Drag, or click anywhere'>${ticks}${fell}<u></u></div><div class='fw-tyr'>${Array.from({ length: THIS - o.first + 2 }, (_, i) => `<span>${o.first - 1 + i}</span>`).join("")}</div>`;
     time.classList.add("up");
     time.querySelectorAll("[data-t='ba'] button").forEach((b) => { b.onclick = () => pick(b.dataset.v === "before" ? before() : after()); });
@@ -459,7 +451,7 @@ function render({ model, el }) {
     const to = (e, now) => {
       if (!o.pictures.length) return;
       const r = track.getBoundingClientRect(), t = A + (e.clientX - r.left) / r.width * (Z - A);
-      const i = o.pictures.reduce((m, p, k) => Math.abs(Date.parse(p.date) - t) < Math.abs(Date.parse(o.pictures[m].date) - t) ? k : m, 0);
+      const i = offered().reduce((m, k) => Math.abs(Date.parse(o.pictures[k].date) - t) < Math.abs(Date.parse(o.pictures[m].date) - t) ? k : m);
       clearTimeout(hold); handle(i); if (now) pick(i); else hold = setTimeout(() => S.look === o && pick(i), 150);
     };
     S.place = X;
@@ -481,7 +473,13 @@ function render({ model, el }) {
     seg(time.querySelector("[data-t='ba']"), !S.look.pictures.length ? "" : S.pic === after() ? "after" : S.pic === before() ? "before" : "");
     state(); draw();
   }
-  const step = (d) => { const g = good().map((x) => x[1]), n = d > 0 ? g.find((i) => i > S.pic) : g.filter((i) => i < S.pic).pop(); if (n !== undefined) pick(n); };
+  // a new window has its own cloud: Before, After and the line choose again, and the picture on the screen stays
+  map.on("moveend", () => { clearTimeout(S.wait); S.wait = setTimeout(async () => {
+    const o = S.look; if (!o) return;
+    await clouds(o); if (S.look !== o) return;
+    S.over = overcast(); seg(time.querySelector("[data-t='ba']"), S.pic === after() ? "after" : S.pic === before() ? "before" : "");
+  }, 300); });
+  const step = (d) => { const g = offered(), n = d > 0 ? g.find((i) => i > S.pic) : g.filter((i) => i < S.pic).pop(); if (n !== undefined) pick(n); };
   function state() {
     seg(q("base"), S.base); seg(q("from"), S.from); q("chmkey").style.display = S.base === "chm" ? "flex" : "none";
     q("pics").style.display = S.look ? "flex" : "none"; q("marks").firstChild.textContent = S.marks ? "Hide " : "Show ";
@@ -506,7 +504,8 @@ function render({ model, el }) {
   const onKey = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || /TEXTAREA|SELECT/.test(e.composedPath()[0]?.tagName || "") || (e.composedPath()[0]?.tagName === "INPUT" && e.composedPath()[0].type !== "range")) return;
     const k = e.key.toLowerCase();
-    const act = { s: scan, i: here, b: () => setBase(S.base === "sat" ? "chm" : "sat"), v: () => { S.marks = !S.marks; state(); draw(); }, ",": () => S.look && step(-1), ".": () => S.look && step(1), f: full,
+    if (k === " " && !S.look) return;
+    const act = { " ": () => { document.activeElement?.blur?.(); pick(S.pic === after() ? before() : after()); }, s: scan, i: here, b: () => setBase(S.base === "sat" ? "chm" : "sat"), v: () => { S.marks = !S.marks; state(); draw(); }, ",": () => S.look && step(-1), ".": () => S.look && step(1), f: full,
       x: () => fit(!pane.classList.contains("fw-fit")), escape: () => S.sel ? release() : fit(false) }[k];
     if (act) { e.preventDefault(); act(); }
   };

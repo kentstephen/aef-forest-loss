@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["marimo", "anywidget", "traitlets", "lazycogs>=0.8", "rustac[arrow]", "xarray", "zarr>=3", "obstore",
-#   "numpy", "scipy", "pyproj", "psutil", "rasterio", "pystac-client", "planetary-computer", "pillow"]
+#   "numpy", "scipy", "pyproj", "psutil", "rasterio", "pystac-client", "planetary-computer", "pillow", "shapely"]
 # ///
 """Find where forest was cut, then load the pictures there.
 
