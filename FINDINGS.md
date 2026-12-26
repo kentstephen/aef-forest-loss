@@ -199,8 +199,8 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
 - Finding the month of every cut in the scan was tried and taken out: 119 of 127 cuts at Stoddard and 292 of 314 at Rondonia got one, usually
   within a month or two of the click's own answer, but it took 20 to 200 s more than the scan itself.
 
-- "Lost" is the first year of cuts, 2020 to 2024, read against the embeddings of the year before. The embeddings could show cuts from 2018, but the
-  pictures start in 2019: 2018 has about as many clear days as later years at nine of ten places (not Riau), 2017 is thinner at all ten.
+- "Lost" is the first year of cuts, 2018 to 2024, read against the embeddings of the year before. Pictures start in 2019, so Before is grayed out
+  on cuts older than the first picture. 2018 has about as many clear days as later years at nine of ten places (not Riau), 2017 is thinner at all ten.
 - The month is looked for from the January before the scan's year to the end of the year after. A click took 19 to 24 s, with pictures since 2019.
 
 ## The catalog and the clouds
@@ -222,3 +222,21 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
   only, so in January the year just over would have dropped out.
 - Stand-in for January at Stoddard (embeddings cut off at 2024, pictures at January 15, 2026): 57 cuts found in 2025, 55 of them (99% of the
   area) touching loss in the 2025 embedding. With today's date the result is unchanged. How much 2025 loss it misses was not measured.
+
+## Floodplain forest is marked as lost when it is not (open)
+
+Guapore floodplain, 12.51 S, 64.40 W, 2022 against 2025, an 800 pixel square: 2,073 ha marked, Hansen has 21 ha of loss (through 2024).
+Most of the marked ground still reads as trees in 2025, and the pictures show browner, drier trees and no cut blocks. Riau does the same
+(596 ha marked, Hansen 4). Tried, each held against known loss:
+
+| Rule added | River marked, ha | What it costs |
+|---|---|---|
+| None (now) | 2,073 | |
+| Later year must not read as trees | 165 | Rondonia found 88 to 41%, Stoddard 95 to 24%, Arkhangelsk 85 to 5% |
+| Twice the cutoff | 325 | Rondonia 88 to 70%, Arkhangelsk 85 to 47% |
+| Moved more than in the years before | 2,021 to 2,036 | little, and no help |
+| Unlike every one of the three years before | 1,018 | Xingu 69 to 49%, Portugal 80 to 65% |
+| Sentinel-2 NBR down .12 or more | 633 | Rondonia 88 to 66%, Xingu 69 to 53% |
+| Off mapped water (JRC), or not wetland (WorldCover) | 2,052, 2,072 | nothing, and no help: the maps call it forest |
+
+None is in the map.

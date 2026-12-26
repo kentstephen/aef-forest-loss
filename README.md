@@ -4,8 +4,8 @@ A map that finds where forest was cut, and when, without running a model.
 
 1. **Scan the view.** The published yearly [AlphaEarth Foundations](https://deepmind.google/discover/blog/alphaearth-foundations-helps-map-our-planet-in-unprecedented-detail/)
    embeddings outline the forest lost between two years. Sentinel-2 adds what was cut since the last embedding year.
-2. **See the year.** Every cut is colored by the year it first shows, on a viridis ramp. Cuts can be shown from 2020 on: the oldest
-   pictures used are from 2019, so there is a year of them before every cut.
+2. **See the year.** Every cut is colored by the year it first shows, on a viridis ramp. Cuts can be shown from 2018 on, read
+   against the 2017 embeddings. Pictures start in 2019, so a cut from 2018, and many from 2019, has no picture from before it.
 3. **Check it.** Click a cut to see it alone, with the month it fell, and slide through the clear pictures before and after
    (Space flips between the two).
 

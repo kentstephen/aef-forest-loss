@@ -36,7 +36,7 @@ const CSS = HIDE.map((t) => `html.${FIT} [data-testid='${t}']`).join(",") + `,ht
 .fw-ui button:focus-visible,.fw-ui select:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
 .fw-ui kbd{font:10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
 .fw-glass{background:var(--card);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.35)}
-.fw-card{position:absolute;left:12px;bottom:12px;z-index:10000;width:316px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;padding:11px 13px 12px}
+.fw-card{position:absolute;left:12px;bottom:12px;z-index:10000;width:352px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;padding:11px 13px 12px}
 .fw-hd{display:flex;align-items:center;gap:8px;margin-bottom:9px}
 .fw-hd b{font-size:13px;font-weight:600;flex:1}
 .fw-ui select{height:26px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:#23272c;font-size:12.5px}
@@ -47,7 +47,7 @@ const CSS = HIDE.map((t) => `html.${FIT} [data-testid='${t}']`).join(",") + `,ht
 .fw-row{display:flex;align-items:center;gap:8px;margin-top:7px}
 .fw-lab{font-size:12px;color:var(--muted);min-width:38px}
 .fw-seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:9px;flex:1}
-.fw-seg button{flex:1;border:0;background:none;color:var(--muted);padding:2px 6px;border-radius:7px;cursor:pointer;font-size:12.5px;white-space:nowrap}.fw-seg[data-k='from'] button{padding:2px 3px}
+.fw-seg button{flex:1;border:0;background:none;color:var(--muted);padding:2px 6px;border-radius:7px;cursor:pointer;font-size:12.5px;white-space:nowrap}.fw-seg[data-k='from']{min-width:0;gap:1px}.fw-seg[data-k='from'] button{padding:2px 0;font-size:12px}
 .fw-seg button:hover{color:var(--text)}
 .fw-seg button.on{background:var(--text);color:var(--on)}
 .fw-btn{height:30px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;border:1px solid var(--line);background:transparent;border-radius:8px;font-size:12.5px;flex:1}
@@ -63,7 +63,7 @@ const CSS = HIDE.map((t) => `html.${FIT} [data-testid='${t}']`).join(",") + `,ht
 .fw-key{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:8px}
 .fw-key i{width:34px;height:8px;border-radius:2px;flex:none}
 /* the pictures card: the date, before and after, and one line to drag along */
-.fw-time{position:absolute;left:340px;right:12px;bottom:12px;z-index:10000;padding:12px 18px 10px;display:none;max-width:900px}
+.fw-time{position:absolute;left:376px;right:12px;bottom:12px;z-index:10000;padding:12px 18px 10px;display:none;max-width:900px}
 .fw-time.up{display:block}
 .fw-th{display:flex;align-items:center;gap:14px}
 .fw-th b{font-size:18px;font-weight:600;letter-spacing:-.01em;flex:1}
@@ -88,8 +88,10 @@ const CSS = HIDE.map((t) => `html.${FIT} [data-testid='${t}']`).join(",") + `,ht
 .fw-msg{position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:10002;font-size:13px;padding:6px 12px;display:none;max-width:min(560px,calc(100% - 24px))}
 .fw-msg.err{color:#f5c26b;user-select:text}
 @media (prefers-reduced-motion:reduce){.fw-bar i{animation:none;left:0;width:100%}}
+.fw-pane.fw-clean .fw-ui,.fw-pane.fw-clean .fw-bar{display:none!important}
 `;
-const MAP_CSS = `:host,canvas,.maplibregl-map{outline:0!important}
+const MAP_CSS = `.fw-clean .maplibregl-ctrl,.fw-clean .deck-tooltip{display:none!important}
+:host,canvas,.maplibregl-map{outline:0!important}
 .maplibregl-ctrl-group{border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 6px 22px rgba(0,0,0,.35)!important;border-radius:10px!important;background:rgba(26,29,33,.92)!important}
 .maplibregl-ctrl-group button+button{border-top-color:rgba(255,255,255,.12)!important}
 .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:invert(1)}
@@ -220,7 +222,7 @@ function render({ model, el }) {
 <div class='fw-hd'><b>Forest loss</b><select data-k='place' title='go to a place'>${D.places.map((p, i) => `<option value='${i}'${p[0] === D.start ? " selected" : ""}>${p[0]}</option>`).join("")}</select></div>
 <div class='fw-row'><span class='fw-lab'>Base</span><div class='fw-seg' data-k='base'><button data-v='sat'>Satellite</button><button data-v='chm'>Canopy height</button></div><kbd>B</kbd></div>
 <div class='fw-key' data-k='chmkey'><span>0 m</span><i style='width:90px;background:linear-gradient(90deg,${[1, 8, 15, 22, 30].map((h) => css(GREEN[h])).join(",")})'></i><span>30 m and up</span></div>
-<div class='fw-row'><span class='fw-lab'>Lost</span><div class='fw-seg' data-k='from'>${[2020, 2021, 2022, 2023, 2024].map((y) => `<button data-v='${y}'>${y}</button>`).join("")}</div><span class='fw-lab' style='min-width:0;white-space:nowrap'>to now</span></div>
+<div class='fw-row'><span class='fw-lab'>Lost</span><div class='fw-seg' data-k='from'>${[2018, 2019, 2020, 2021, 2022, 2023, 2024].map((y) => `<button data-v='${y}'>${y}</button>`).join("")}</div><span class='fw-lab' style='min-width:0;white-space:nowrap'>to now</span></div>
 <div class='fw-row'><button class='fw-btn' data-k='scan'>Scan this view <kbd>S</kbd></button><button class='fw-btn' data-k='look'>Load imagery <kbd>I</kbd></button></div>
 <div class='fw-row' data-k='pics' style='display:none'><label class='fw-gam'>Gamma <input type='range' min='1' max='2.6' step='.05' value='${S.gamma}' data-t='gamma'><output>${S.gamma.toFixed(1)}</output></label><button class='fw-btn' style='flex:none' data-k='marks' title='hide or show the outline'>Hide <kbd>V</kbd></button></div>
 <div data-k='found'></div>`);
@@ -292,7 +294,7 @@ function render({ model, el }) {
       getLineWidth: 16, lineWidthUnits: "meters", lineWidthMinPixels: .4, lineWidthMaxPixels: 1.5, lineJointRounded: true, visible: S.marks, pickable: true, earcutWorkerUrl: null,
       onClick: (i) => { const d = S.drawn.shown[i.index]; if (!S.sel && d) goSpot(S.spots.find((x) => x.shape === d) || { lon: i.coordinate[0], lat: i.coordinate[1], shape: d }); return true; } }));
 
-    overlay.setProps({ layers: L, onClick: (i) => { if (!i.object && i.coordinate) ground(...i.coordinate); }, getCursor: ({ isHovering }) => isHovering ? "pointer" : "grab", getTooltip: ({ object, index }) => { const d = object && !S.sel && S.drawn?.shown[index]; return d && S.px ? `${d.year}, ${ha1(d.px * S.px)} ha` : null; } });
+    overlay.setProps({ layers: L, onClick: (i) => { if (!i.object && i.coordinate) ground(...i.coordinate); }, getCursor: ({ isHovering }) => isHovering ? "pointer" : "grab", getTooltip: ({ object, index }) => { const d = !S.clean && object && !S.sel && S.drawn?.shown[index]; return d && S.px ? `${d.year}, ${ha1(d.px * S.px)} ha` : null; } });
   }
   let wait = 0;
   map.on("move", () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(draw); });
@@ -386,6 +388,7 @@ function render({ model, el }) {
   let ask = 0;
   // a click inside an outline is a click on that cut; anywhere else lets go of the one in focus
   const ground = (lon, lat) => {
+    if (S.clean) return;
     if (S.sel) { if (!inside(S.sel, lon, lat)) release(); return; }
     const s = S.spots.filter((x) => inside(x.shape, lon, lat)).pop(); if (s) goSpot(s);  // the smallest, when one lies in another
   };
@@ -396,6 +399,7 @@ function render({ model, el }) {
     card.querySelectorAll(".fw-spots button").forEach((b) => b.classList.remove("on")); draw();
   };
   const goSpot = (s, listed) => {
+    if (S.clean) return;
     card.querySelectorAll(".fw-spots button").forEach((b) => b.classList.toggle("on", S.spots[+b.dataset.i] === s));
     // a click never moves or zooms the map. Only a cut picked from the list that is outside the
     // window or behind a card is slid into the open, at the same zoom
@@ -499,7 +503,9 @@ function render({ model, el }) {
     const yr = o.shape?.year, told = !o.shape ? "Pictures here" : !o.span ? `Cut in ${yr}, month unclear` : o.span[0] === o.span[1] ? `Cut in ${when(o.span[0])}` : `Cut ${when(o.span[0])} to ${when(o.span[1])}`;
     const note = o.goes_bare && o.span && !leafBefore && top1 === o.span[0] ? "or the winter before it" : "";
     const A = Date.UTC(o.start, 0, 1), Z = Date.UTC(THIS + 1, 0, 1), X = (d) => 100 * (Date.parse(d) - A) / (Z - A);
-    const fell = o.span ? `<i style='left:${X(month(o.span[0]))}%;width:${X(month(o.span[1] + 1)) - X(month(o.span[0]))}%;background:${css(hue(Math.max(S.since + 1, Math.min(THIS, yr || THIS))))}'></i>` : "";
+    // a cut from before the first picture has no place on the line
+    const x0 = o.span ? Math.max(0, X(month(o.span[0]))) : 0, x1 = o.span ? X(month(o.span[1] + 1)) : 0;
+    const fell = x1 > x0 ? `<i style='left:${x0}%;width:${x1 - x0}%;background:${css(hue(Math.max(S.since + 1, Math.min(THIS, yr || THIS))))}'></i>` : "";
     const ticks = Array.from({ length: (THIS - o.start + 1) * 12 }, (_, k) => `<s${k % 12 ? "" : " class='y'"} style='left:${X(month(k + (o.start - o.first) * 12))}%'></s>`).join("");
     time.innerHTML = `<div class='fw-th'><b>${told}<small>${note}</small></b><b style='text-align:center'><span data-t='date'></span></b><div class='fw-seg' data-t='ba'><button data-v='before'>Before</button><button data-v='after'>After</button></div><kbd>Space</kbd></div>` +
       `<div class='fw-track' data-t='track' title='Drag, or click anywhere'>${ticks}${fell}<u></u></div><div class='fw-tyr'>${Array.from({ length: THIS - o.start + 1 }, (_, i) => `<span>${o.start + i}</span>`).join("")}</div>`;
@@ -555,8 +561,12 @@ function render({ model, el }) {
   // ---- the window ----
   const fit = (on) => { pane.classList.toggle("fw-fit", on); document.documentElement.classList.toggle(FIT, on); setTimeout(() => map.resize(), 40); };
   const full = () => document.fullscreenElement ? document.exitFullscreen() : (pane.requestFullscreen || pane.webkitRequestFullscreen).call(pane);
+  // nothing but the map, its pictures and the outlines, for a screenshot; the keys still work
+  const clean_ = (on) => { S.clean = on; pane.classList.toggle("fw-clean", on); box.classList.toggle("fw-clean", on); if (on) document.activeElement?.blur?.(); };
+  // the base map's place, road and river names
+  const names = () => { if (!S.mapReady) return; S.bare = !S.bare; for (const l of map.getStyle().layers) if (l.type === "symbol") map.setLayoutProperty(l.id, "visibility", S.bare ? "none" : "visible"); };
   const corner = el_("div", "maplibregl-ctrl maplibregl-ctrl-group");
-  for (const [t, label, f] of [["F", "full screen (F)", full], ["X", "fill the window or go back to the notebook (X)", () => fit(!pane.classList.contains("fw-fit"))]]) {
+  for (const [t, label, f] of [["H", "hide everything but the map, for a screenshot (H; H or Esc brings it back)", () => clean_(true)], ["L", "map labels on or off (L)", names], ["F", "full screen (F)", full], ["X", "fill the window or go back to the notebook (X)", () => fit(!pane.classList.contains("fw-fit"))]]) {
     const b = el_("button", "", `<span style="color:#e6e9ec;font:600 12px 'Instrument Sans',sans-serif">${t}</span>`); b.title = label; b.onclick = f; corner.append(b);
   }
   map.addControl({ onAdd: () => corner, onRemove: () => corner.remove() }, "top-right");
@@ -564,14 +574,14 @@ function render({ model, el }) {
     if (e.metaKey || e.ctrlKey || e.altKey || /TEXTAREA|SELECT/.test(e.composedPath()[0]?.tagName || "") || (e.composedPath()[0]?.tagName === "INPUT" && e.composedPath()[0].type !== "range")) return;
     const k = e.key.toLowerCase();
     if (k === " " && !S.look) return;
-    const act = { " ": () => { document.activeElement?.blur?.(); flip(); }, s: scan, i: here, b: () => setBase(S.base === "sat" ? "chm" : "sat"), v: () => { S.marks = !S.marks; state(); draw(); }, ",": () => S.look && step(-1), ".": () => S.look && step(1), f: full,
-      x: () => fit(!pane.classList.contains("fw-fit")), escape: () => S.sel ? release() : fit(false) }[k];
+    const act = { " ": () => { document.activeElement?.blur?.(); flip(); }, s: scan, i: here, b: () => setBase(S.base === "sat" ? "chm" : "sat"), v: () => { S.marks = !S.marks; state(); draw(); }, ",": () => S.look && step(-1), ".": () => S.look && step(1), f: full, h: () => clean_(!S.clean), l: names,
+      x: () => fit(!pane.classList.contains("fw-fit")), escape: () => S.clean ? clean_(false) : S.sel ? release() : fit(false) }[k];
     if (act) { e.preventDefault(); act(); }
   };
   const onFull = () => setTimeout(() => map.resize(), 40);
   window.addEventListener("keydown", onKey); document.addEventListener("fullscreenchange", onFull); window.addEventListener("resize", onFull);
   state(); found(); fit(true);
   window._fw = { goSpot, S, map, overlay };
-  return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("fullscreenchange", onFull); window.removeEventListener("resize", onFull); document.documentElement.classList.remove(FIT); run++; ask++; [card, time, bar, msg].forEach((x) => x.remove()); map.remove(); pool.destroy(); };
+  return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("fullscreenchange", onFull); window.removeEventListener("resize", onFull); document.documentElement.classList.remove(FIT); pane.classList.remove("fw-clean"); run++; ask++; [card, time, bar, msg].forEach((x) => x.remove()); map.remove(); pool.destroy(); };
 }
 export default { render };
