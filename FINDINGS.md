@@ -199,7 +199,7 @@ lazycogs 0.8 returns the same pixels as the rasterio reader (10 pictures at Stod
 - Finding the month of every cut in the scan was tried and taken out: 119 of 127 cuts at Stoddard and 292 of 314 at Rondonia got one, usually
   within a month or two of the click's own answer, but it took 20 to 200 s more than the scan itself.
 
-- "Lost" is the first year of cuts, 2018 to 2024, read against the embeddings of the year before. Pictures start in 2019, so Before is grayed out
+- "Lost" is the first year of cuts, 2018 to 2024, read against the embeddings of the year before. Pictures start in 2018, so Before is grayed out
   on cuts older than the first picture. 2018 has about as many clear days as later years at nine of ten places (not Riau), 2017 is thinner at all ten.
 - The month is looked for from the January before the scan's year to the end of the year after. A click took 19 to 24 s, with pictures since 2019.
 
@@ -240,3 +240,14 @@ Most of the marked ground still reads as trees in 2025, and the pictures show br
 | Off mapped water (JRC), or not wetland (WorldCover) | 2,052, 2,072 | nothing, and no help: the maps call it forest |
 
 None is in the map.
+
+## Whole pieces of land instead of marked pixels
+
+December 26, 2026, one 1,536 pixel square in Southern Amazonas (center near -9.36, -65.80), 2017 to 2025.
+
+- The 2025 embeddings (8 principal components) are cut into pieces with Felzenszwalb's method. A piece with half or more of its pixels lost takes the
+  year most of them fell in; touching pieces of one year are joined.
+- At scale 100 the pieces hold 97% of the 15,305 ha marked, and 3% of what they cover was not marked. 84% of the loss inside them is of the piece's own year.
+  Scale 30 gives the same; scale 300 covers 6% unmarked land and 78% is of the piece's year.
+- Specks inside standing forest mostly drop out. Larger damaged patches of 2025 stay: in one checked square they were real damage that greened back, not clearing.
+- The pieces come from the embeddings of the last year, not from the After picture. 2026 cuts are counted into the 2025 pieces.

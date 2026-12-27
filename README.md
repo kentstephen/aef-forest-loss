@@ -2,14 +2,17 @@
 
 A map that finds where forest was cut, and when, without running a model.
 
-1. **Scan the view.** The published yearly [AlphaEarth Foundations](https://deepmind.google/discover/blog/alphaearth-foundations-helps-map-our-planet-in-unprecedented-detail/)
-   embeddings outline the forest lost between two years. Sentinel-2 adds what was cut since the last embedding year.
-2. **See the year.** Every cut is colored by the year it first shows, on a viridis ramp. Cuts can be shown from 2018 on, read
-   against the 2017 embeddings. Pictures start in 2019, so a cut from 2018, and many from 2019, has no picture from before it.
-3. **Check it.** Click a cut to see it alone, with the month it fell, and slide through the clear pictures before and after
-   (Space flips between the two).
+1. **Load imagery (I).** Sentinel-2 pictures since 2018 fill the window. Choose a Before and an After on the slider; K locks both.
+2. **Load segments (S).** The published yearly [AlphaEarth Foundations](https://deepmind.google/discover/blog/alphaearth-foundations-helps-map-our-planet-in-unprecedented-detail/)
+   embeddings, from 2017 on, say which forest was lost and in which year. The land of the last year is divided into pieces that look
+   alike, and a piece that lost half or more of itself counts as cut. Cuts since the last embedding year come from Sentinel-2.
+3. **Switch views (Space).** Imagery is one whole picture, with nothing drawn over it (B flips Before and After). Segments is the cleared
+   land alone, cut out of the After picture, on a dark map. `[` and `]` step through the years, each adding its cuts to the ones before,
+   and B jumps between the first and the last.
 
-Nothing is computed ahead or saved, and no GPU is used. A view of 344 km² took about 25 seconds.
+H hides everything but the map, for a screenshot. G switches between whole fields and the marked pixels as they are.
+
+Nothing is computed ahead or saved, and no GPU is used. A view of 621 km² took 55 seconds for 2018 to 2026. A view 70 km wide takes a few minutes the first time.
 
 ## Run it
 
@@ -37,4 +40,4 @@ Tests, numbers and known errors are in [FINDINGS.md](FINDINGS.md). The scripts b
 ## Data
 
 AlphaEarth Foundations embeddings (Google), read from Source Cooperative. Sentinel-2 L2A (modified Copernicus data) from Earth Search.
-Base map: Sentinel-2 cloudless 2025 by EOX. Canopy height version 2 by Meta. Labels: CARTO, OpenStreetMap contributors.
+Base map: Sentinel-2 cloudless 2025 by EOX. Labels: CARTO, OpenStreetMap contributors.

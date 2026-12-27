@@ -16,6 +16,7 @@ Writes results/cheap_months/<place>.json, so places can run side by side. Keeps 
 
     uv run scripts/cheap_months.py [place ...]
 """
+import asyncio
 import datetime as dt
 import json
 import os
@@ -58,11 +59,21 @@ HANSEN = "/vsicurl/https://storage.googleapis.com/earthenginepartners-hansen/GFC
 ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="2",
            AWS_NO_SIGN_REQUEST="YES")
 NET = [0]
+STALLS = [0]
 
 
 class Counted(WrapperStore):
     async def get(self, key, prototype, byte_range=None):
-        r = await super().get(key, prototype, byte_range)
+        for wait in (15, 30, 60):  # a stalled download never ends by itself, and asked again it comes back in a second or two
+            ask = asyncio.ensure_future(super().get(key, prototype, byte_range))
+            if (await asyncio.wait({ask}, timeout=wait))[0]:
+                r = ask.result()
+                break
+            ask.cancel()  # and not waited for: the cancel of a stalled download can stall as well
+            STALLS[0] += 1
+            print(f"stalled read {STALLS[0]}, over {wait} s: {key}", file=sys.stderr, flush=True)
+        else:
+            raise TimeoutError(f"no answer for {key}")
         if r is not None:
             NET[0] += len(r)
         return r

@@ -1,14 +1,14 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["marimo", "anywidget", "traitlets", "lazycogs>=0.8", "rustac[arrow]", "xarray", "zarr>=3", "obstore",
-#   "numpy", "scipy", "pyproj", "psutil", "rasterio", "pystac-client", "planetary-computer", "pillow", "shapely"]
+#   "numpy", "scipy", "pyproj", "psutil", "rasterio", "pystac-client", "planetary-computer", "pillow", "shapely", "scikit-image"]
 # ///
 """Find where forest was cut, then load the pictures there.
 
-1. Go to a forest: the base map is Sentinel-2 or canopy height (Meta's version 2, streamed as cloud files).
-2. Scan the view: two years of the published AlphaEarth embeddings, no model run, mark the forest lost between them, and
-   Sentinel-2 marks what was cut since.
-3. Load imagery at a marked spot, or anywhere: Sentinel-2 since 2019, and the month the cut began.
+1. Load imagery: Sentinel-2 since 2018. Choose Before and After.
+2. Load the segments: the yearly AlphaEarth embeddings, no model run, mark the forest lost and its year, and Sentinel-2 marks
+   what was cut since. Pieces of land that mostly fell are shown whole.
+3. Switch between a whole picture and the cleared land alone, cut out of the After picture, and step through the years.
 
 This process answers the page's requests (scripts/live.py, on FOREST_DATA_PORT); the browser draws with deck.gl-raster.
 Run: uvx marimo run --sandbox forest_watch.py
@@ -48,10 +48,12 @@ def _(HERE, PORT, anywidget, cheap_months, json, traitlets):
         _esm = HERE / "web" / "forest_watch.js"
         data = traitlets.Unicode("{}").tag(sync=True)
 
-    _where = {"jasper": "Canada", "quebec": "Canada", "british-columbia": "Canada", "rondonia": "Brazil", "xingu": "Brazil", "riau": "Indonesia",
-              "arkhangelsk": "Russia", "harz": "Germany"}
-    _places = [[k.replace("-", " ").title() + (f", {_where[k]}" if k in _where else ""), v[0], v[1]] for k, v in cheap_months.PLACES.items()]
-    ForestWatch(data=json.dumps({"port": PORT, "places": _places, "start": "Stoddard"}))
+    # the places the page offers, the first one opened
+    _shown = {"rondonia": "Brazil", "xingu": "Brazil", "jasper": "Canada", "quebec": "Canada", "british-columbia": "Canada", "riau": "Indonesia",
+              "arkhangelsk": "Russia", "harz": "Germany", "portugal": ""}
+    _places = [[k.replace("-", " ").title() + (f", {v}" if v else ""), *cheap_months.PLACES[k][:2]] for k, v in _shown.items()]
+    _places.insert(1, ["Southern Amazonas, Brazil", -65.8929, -9.1197, .646])  # the last number: degrees across the window
+    ForestWatch(data=json.dumps({"port": PORT, "places": _places, "start": _places[0][0]}))
     return
 
 

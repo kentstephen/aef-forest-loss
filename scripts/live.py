@@ -3,9 +3,10 @@
   /scan/<from>/<to>/<i>/<j>/<n>  n x n blocks of 256 x 256 pixels of the published AlphaEarth mosaic, two years: a byte a pixel,
                               0 not forest, 1 forest in both, 1 + k forest lost k years after the first (the vector moved
                               past aef-biomass's frozen cutoff and the first year's land cover head says trees)
-  /watch?lon=..&lat=..&cut=..  a 3 km square: its clear Sentinel-2 pictures since 2019, and the watcher's alerts by the month
+  /watch?lon=..&lat=..&cut=..  a 3 km square: its clear Sentinel-2 pictures since 2018, and the watcher's alerts by the month
                               the fall began, in the years around the cut's own
   /sky?lon=..&w=..            where the cloud is in a square's pictures, over the whole window on the screen
+  /around?date=..&w=..        the other tiles it takes to fill the whole window around a square's picture
   /years                      the years the embeddings cover
   /newer/<i0>/<i1>/<j0>/<j1>/<last>  cuts since the last embedding year over a scanned window, from Sentinel-2
   /bytes                      embedding bytes fetched so far
@@ -22,6 +23,7 @@ import threading
 import time
 import urllib.parse
 import warnings
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -35,9 +37,10 @@ import cheap_months as c
 import watch as w
 
 aef_read = w.aef_read
+warnings.filterwarnings("ignore", message="Got image with third dimension")
 warnings.filterwarnings("ignore", "All-NaN")
 warnings.filterwarnings("ignore", "Mean of empty")
-START = 2019  # the pictures' first year
+START = 2018  # the pictures' first year
 BLOCK, HALF, STAC = 256, 150, "https://earth-search.aws.element84.com/v1"
 TREES = [i for i, x in enumerate(aef_read.CLASSES) if "tree" in str(x).lower()]
 SHOWN = {}  # a watched square's clear pictures, as catalog entries
@@ -58,16 +61,33 @@ def trees_of(raw):
     return np.isin(aef_read.head(raw)[2], TREES)
 
 
+SCANS = {}  # (y0, y1, i, j, n): a finished answer, squeezed; a view read once comes back at once. About 1 KB to 60 KB each
+
+
+def pieces(e):
+    """The land of one year cut into pieces that look alike in the embeddings, (64, h, w) int8 to (h, w) uint16. The page
+    gives a piece the year most of its loss fell in, and leaves out a piece that lost less than half of itself."""
+    from skimage.segmentation import felzenszwalb
+    q = c.unit(e.reshape(64, -1).T)[0]
+    some = q[::37]
+    mean = some.mean(0)
+    p = (q - mean) @ np.linalg.svd(some - mean, full_matrices=False)[2][:8].T
+    s = felzenszwalb((p / max(float(p[:, 0].std()), 1e-6)).reshape(*e.shape[1:], 8), scale=100, sigma=.6, min_size=60, channel_axis=2)
+    return s.astype(np.uint16)
+
+
 def scan(y0, y1, i, j, n=2):
     """n x n blocks from block i, j: read together (twice as fast as one by one), worked out one at a time to save memory.
     The years between are read only for blocks with loss: a pixel's year is the first from which it stays past the cutoff."""
     if not 1 <= n <= 4:
         raise ValueError("1 to 4 blocks a side")
+    if (y0, y1, i, j, n) in SCANS:
+        return zlib.decompress(SCANS[y0, y1, i, j, n])
     arr, years = mosaic()
     s = (slice(None), slice(i * BLOCK, (i + n) * BLOCK), slice(j * BLOCK, (j + n) * BLOCK))
     with ThreadPoolExecutor(2) as ex:
         A, Z = ex.map(lambda y: np.asarray(arr[(years.index(y), *s)]), (y0, y1))
-    out = np.zeros((n * BLOCK, n * BLOCK), np.uint8)
+    out, todo = np.zeros((n * BLOCK, n * BLOCK), np.uint8), []
     for y in range(0, n * BLOCK, BLOCK):
         for x in range(0, n * BLOCK, BLOCK):
             a, b = (e[:, y:y + BLOCK, x:x + BLOCK].reshape(64, -1).T for e in (A, Z))
@@ -77,20 +97,29 @@ def scan(y0, y1, i, j, n=2):
             MASK[i + y // BLOCK, j + x // BLOCK] = np.packbits(trees_of(b)[: BLOCK * BLOCK].reshape(BLOCK, BLOCK)[::2, ::2])
             when = forest.astype(np.uint8)
             when[lost] = 1 + y1 - y0
-            between = [t for t in years if y0 < t < y1]
-            if between and lost.sum() >= 20:
-                at = (slice(None), slice(i * BLOCK + y, i * BLOCK + y + BLOCK), slice(j * BLOCK + x, j * BLOCK + x + BLOCK))
-                with ThreadPoolExecutor(4) as ex:
-                    mids = list(ex.map(lambda t: np.asarray(arr[(years.index(t), *at)]).reshape(64, -1).T[lost], between))
-                still, u0 = np.ones(int(lost.sum()), bool), ua[lost]
-                code = when[lost]
-                for t, e in sorted(zip(between, mids), key=lambda p: -p[0]):
-                    um, om = c.unit(e)
-                    still &= om & (1 - (u0 * um).sum(1) > c.DET["aef_cut"])
-                    code[still] = 1 + t - y0
-                when[lost] = code
             out[y:y + BLOCK, x:x + BLOCK] = when.reshape(BLOCK, BLOCK)
-    return out.tobytes()
+            if lost.sum() >= 20:
+                todo.append((y, x, lost, ua[lost], np.ones(int(lost.sum()), bool)))
+    # the years between, the latest first: every block's at once, since the wait is for the answers and not for the bytes
+    between = sorted((t for t in years if y0 < t < y1), reverse=True)
+
+    def one(k):
+        t, (y, x, lost, _, _) = k
+        at = (slice(None), slice(i * BLOCK + y, i * BLOCK + y + BLOCK), slice(j * BLOCK + x, j * BLOCK + x + BLOCK))
+        return np.asarray(arr[(years.index(t), *at)]).reshape(64, -1).T[lost]
+    if between and todo:
+        jobs = [(t, k) for t in between for k in todo]
+        with ThreadPoolExecutor(16) as ex:
+            for (t, (y, x, lost, u0, still)), e in zip(jobs, ex.map(one, jobs)):
+                um, om = c.unit(e)
+                still &= om & (1 - (u0 * um).sum(1) > c.DET["aef_cut"])
+                yy, xx = np.divmod(np.flatnonzero(lost)[still], BLOCK)
+                out[y + yy, x + xx] = 1 + t - y0
+    body = out.tobytes() + (pieces(Z) if (out > 1).any() else np.zeros(out.shape, np.uint16)).tobytes()
+    SCANS[y0, y1, i, j, n] = zlib.compress(body, 1)
+    while len(SCANS) > 1500:
+        SCANS.pop(next(iter(SCANS)), None)
+    return body
 
 
 def catalog(box, a, b, cloud):
@@ -181,7 +210,7 @@ def usual(kept, box):
     def small(k):
         with rasterio.Env(**c.ENV), rasterio.open(k[0]["assets"]["visual"]["href"]) as s:
             return s.read(window=from_bounds(*transform_bounds(4326, s.crs, *box), s.transform), out_shape=(3, 40, 40), boundless=True, fill_value=0).astype(np.float32)
-    with ThreadPoolExecutor(16) as ex:
+    with ThreadPoolExecutor(48) as ex:
         P = np.stack(list(ex.map(small, kept)))
     low, blue = P.min(1), P[:, 2]  # the darkest channel is high only where a pixel is white or veiled
     fine = np.ones(len(kept), bool)
@@ -346,8 +375,13 @@ def newer(i0, i1, j0, j1, last, today=None):
         da = lazycogs.open(path, bands=["nir08", "swir22"], **kw)
         q = lazycogs.open(path, bands=["scl"], **kw)
         t1 = time.time()
-        with ThreadPoolExecutor(2) as ex:
-            (n, s), (q,) = ex.map(lambda a: a.load().values, (da, q))
+        ex = ThreadPoolExecutor(2)
+        try:  # a stalled read is left behind, and the page says these cuts are missing
+            (n, s), (q,) = ex.map(lambda a: a.load().values, (da, q), timeout=120)
+        except TimeoutError:
+            raise TimeoutError("the Sentinel-2 pictures took over 2 minutes") from None
+        finally:
+            ex.shutdown(wait=False)
     finally:
         Path(path).unlink(missing_ok=True)
     t2 = time.time()
@@ -384,7 +418,7 @@ def season(V, o, forest, days=None):
 def watch(lon, lat, cut=None):
     """The clear pictures of a square since START, and the month each pixel fell. The month is looked for around the year
     the scan gave the cut: from the January before it, since a cut late in a year can show up in the next one, to the end
-    of the year after, held against the year before those. With no cut, over the last three years."""
+    of the year after, held against the year before those. With no cut, only the pictures: nothing is dated."""
     r, q = int((c.Y0 - lat) / c.RES), int((lon - c.X0) / c.RES)
     r, q = r // 30 * 30, q // 30 * 30  # neighboring asks share a square
     if (r, q, cut) in DONE:
@@ -400,6 +434,12 @@ def watch(lon, lat, cut=None):
     pool = ThreadPoolExecutor(1)
     trees = pool.submit(lambda: trees_of(aef_read.raw((r - HALF, r + HALF, q - HALF, q + HALF), year)))
     days, items, path, every = pictures(box, dt.date(first - 1, 1, 1), until, dt.date(START, 1, 1))
+    if not cut:  # only pictures are wanted: one a month tells when the trees are in leaf, and the time goes by the files opened
+        best = {}
+        for d, it in zip(days, items):
+            if (d.year, d.month) not in best or it["properties"]["eo:cloud_cover"] < best[d.year, d.month][1]["properties"]["eo:cloud_cover"]:
+                best[d.year, d.month] = (d, it)
+        days, items = [d for d, _ in best.values()], [it for _, it in best.values()]
     t_s = time.time()
     if not items:
         raise ValueError("No Sentinel-2 picture covers this square")
@@ -421,8 +461,10 @@ def watch(lon, lat, cut=None):
         leaf = np.ones(len(o), bool)
     else:
         leaf = season(V, o, trees)
-        E = w.expected(np.where(leaf[:, None], V, np.nan), o, o[new])
-        conf, start = w.watch(V[new], E, trees, o[new], .2, 3, leaf[new])
+        conf = start = np.zeros(len(trees))
+        if cut:
+            E = w.expected(np.where(leaf[:, None], V, np.nan), o, o[new])
+            conf, start = w.watch(V[new], E, trees, o[new], .2, 3, leaf[new])
     step = np.zeros(len(trees), np.uint8)  # 1 = January of the first year watched
     for d in np.unique(start[conf > 0]):
         x = dt.date.fromordinal(int(d))
@@ -485,6 +527,44 @@ def sky(lon, lat, w, s, e, n):
     return dict(box=box, rows=g.shape[1], cols=g.shape[2], haze=[round(float(v)) for v in haze], bits=base64.b64encode(np.packbits(cloud.ravel()).tobytes()).decode())
 
 
+def around(lon, lat, date, w, s, e, n):
+    """The other tiles it takes to fill a window around a square's picture, which is one tile about 110 km wide: the same
+    day's first, then for what that day's pass missed the clearest near in time, within 60 days. Lowest first."""
+    import rustac
+    r, q = int((c.Y0 - lat) / c.RES) // 30 * 30, int((lon - c.X0) / c.RES) // 30 * 30
+    main = next((it for it in SHOWN.get((r, q), []) if it["properties"]["datetime"][:10] == date), None)
+    if main is None:
+        raise ValueError("that picture is not one of this square's")
+    if e - w > 4 or n - s > 4:
+        return dict(tiles=[], open=None)  # hundreds of tiles: too wide to fill
+    gx, gy = (a.ravel() for a in np.meshgrid(np.linspace(w, e, 40), np.linspace(s, n, 40)))
+    holds = lambda it: shapely.contains_xy(shape(it["geometry"]), gx, gy)  # noqa: E731
+    left = ~holds(main)
+    if not left.any():
+        return dict(tiles=[], open=0)
+    d = dt.date.fromisoformat(date)
+
+    async def near():
+        return await rustac.search(STAC, collections=["sentinel-2-l2a"], bbox=[w, s, e, n], limit=100, query={"eo:cloud_cover": {"lt": 40}},
+                                   datetime=f"{d - dt.timedelta(60)}T00:00:00Z/{d + dt.timedelta(60)}T23:59:59Z")
+    got = asyncio.run(near())
+    rank = []
+    for it in got:
+        off = abs((dt.date.fromisoformat(it["properties"]["datetime"][:10]) - d).days)
+        cloud = it["properties"]["eo:cloud_cover"]
+        if it["id"] != main["id"] and it["assets"].get("visual", {}).get("href", "").endswith(".tif") and (off == 0 or cloud < 10):
+            rank.append((off > 0, 3 * cloud + off / 2, it))
+    out = []
+    for _, _, it in sorted(rank, key=lambda k: k[:2]):
+        new = left & holds(it)
+        if new.any():
+            left &= ~new
+            out.append(dict(id=it["id"], date=it["properties"]["datetime"][:10], href=it["assets"]["visual"]["href"]))
+        if not left.any():
+            break
+    return dict(tiles=out[::-1], open=round(float(left.mean()), 3))
+
+
 class Answers(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -503,6 +583,9 @@ class Answers(http.server.BaseHTTPRequestHandler):
             elif p[0] == "sky":
                 a = {k: float(v[0]) for k, v in urllib.parse.parse_qs(u.query).items()}
                 body = json.dumps(sky(*(a[k] for k in ("lon", "lat", "w", "s", "e", "n")))).encode()
+            elif p[0] == "around":
+                a = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+                body = json.dumps(around(float(a["lon"]), float(a["lat"]), a["date"], *(float(a[k]) for k in "wsen"))).encode()
             elif p[0] == "years":
                 body = json.dumps(mosaic()[1]).encode()
             elif p[0] == "bytes":
